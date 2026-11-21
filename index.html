@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="nl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="CV builder: blokken die je zelf indeelt, tijdlijn, A4 staand of liggend, leesbaar voor ATS en AI.">
+<meta name="color-scheme" content="light dark">
+<title>CV builder</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/shared/design/tokens.css?v=2">
+<link rel="stylesheet" href="/shared/design/layout.css?v=2">
+<link rel="stylesheet" href="/shared/design/components.css?v=7">
+<link rel="stylesheet" href="css/fonts.css?v=1">
+<link rel="stylesheet" href="css/app.css?v=1">
+<style id="page-rule"></style>
+</head>
+<body>
+<div class="frame">
+<header class="topbar no-print">
+  <div class="brand">
+    <img class="brand__icon" src="assets/icon.svg" alt="" width="28" height="28">
+    <div><h1>CV builder</h1><p class="brand__sub" id="cv-naam-sub"></p></div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Onderdelen" id="tabs">
+    <button class="tab" role="tab" data-view="inhoud" aria-selected="true">Inhoud</button>
+    <button class="tab" role="tab" data-view="indeling" aria-selected="false" tabindex="-1">Indeling</button>
+    <button class="tab" role="tab" data-view="stijl" aria-selected="false" tabindex="-1">Stijl</button>
+    <button class="tab" role="tab" data-view="versies" aria-selected="false" tabindex="-1">Versies</button>
+  </nav>
+  <div class="topbar__actions">
+    <span id="save-status" class="muted small hide-sm" aria-live="polite"></span>
+    <button id="btn-theme" class="icon-btn" type="button" aria-label="Licht of donker"><span id="theme-icon" aria-hidden="true">☾</span></button>
+    <button id="btn-tekst" class="btn btn--ghost btn--sm" type="button" title="Zo leest een ATS, AI of schermlezer je CV: platte tekst in leesvolgorde">Tekstversie</button>
+    <button id="btn-pdf" class="btn btn--primary" type="button" title="Ctrl+P · kies Opslaan als PDF, marges Geen, kop- en voetteksten uit">Exporteer PDF</button>
+  </div>
+</header>
+
+<main class="cvb">
+  <aside class="cvb-panel no-print" id="panel" aria-label="Bewerken"></aside>
+  <section class="cvb-preview" aria-label="Voorbeeld">
+    <div class="cvb-preview__head no-print">
+      <span class="muted small" id="preview-label">Voorbeeld</span>
+      <label class="check small"><input type="checkbox" id="ats-view"> ATS-weergave (één kolom)</label>
+      <span class="small muted" id="fit-note" hidden></span>
+    </div>
+    <div class="cvb-sheet-wrap" id="sheet-wrap"><div class="cvb-sheet" id="sheet"></div></div>
+  </section>
+</main>
+</div>
+<script type="application/ld+json" id="ld"></script>
+<script type="module" src="js/app.mjs?v=1"></script>
+</body>
+</html>

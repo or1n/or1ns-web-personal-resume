@@ -1,0 +1,9 @@
+{
+  "name": "cv",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CV builder: blocks you move around, timeline, A4 portrait or landscape, ATS-readable PDF and text. Part of web-apps; uses the shared UI.",
+  "scripts": { "start": "node server.mjs", "test": "node --test tests/model.test.mjs" },
+  "engines": { "node": ">=20" }
+}
