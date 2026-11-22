@@ -269,7 +269,7 @@ export function jsonLd(cv) {
   return {
     '@context': 'https://schema.org', '@type': 'Person', name: i.persoon.naam, jobTitle: i.persoon.titel || undefined, description: i.persoon.intro || undefined,
     email: v('e-mail') || v('email') || undefined, telephone: v('telefoon') || v('phone') || undefined,
-    knowsLanguage: i.talen.map((x) => x.naam), knowsAbout: i.vaardigheden.flatMap((g) => g.items.split(',').map((s) => s.trim()).filter(Boolean)),
+    knowsLanguage: i.talen.map((x) => x.naam), knowsAbout: i.vaardigheden.flatMap((g) => g.items.split(/,(?![^()]*\))/).map((s) => s.trim()).filter(Boolean)),
     hasOccupation: vanSoort(cv, 'werk').map((x) => ({ '@type': 'Occupation', name: x.titel, description: x.tekst || undefined })),
     alumniOf: vanSoort(cv, 'opleiding').map((x) => ({ '@type': 'EducationalOrganization', name: x.organisatie || x.titel })),
   };

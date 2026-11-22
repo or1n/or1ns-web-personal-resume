@@ -74,7 +74,7 @@ function blokHtml(cv, id) {
       return i.talen.length ? `<section class="cv-blok">${kop(t.talen)}<ul class="cv-lijst">${i.talen.map((x) => `<li><span>${esc(x.naam)}</span>${x.niveau ? ` <span class="cv-zacht">· ${esc(x.niveau)}</span>` : ''}</li>`).join('')}</ul></section>` : '';
     case 'vaardigheden':
       return i.vaardigheden.length ? `<section class="cv-blok">${kop(t.vaardigheden)}${i.vaardigheden.map((g) => `
-        <div class="cv-groep"><h3 class="cv-groep__naam">${esc(g.groep)}</h3><p class="cv-tags">${g.items.split(',').map((x) => x.trim()).filter(Boolean).map((x) => `<span class="cv-tag">${esc(x)}</span>`).join('<span class="cv-sep">, </span>')}</p></div>`).join('')}</section>` : '';
+        <div class="cv-groep"><h3 class="cv-groep__naam">${esc(g.groep)}</h3><p class="cv-tags">${g.items.split(/,(?![^()]*\))/).map((x) => x.trim()).filter(Boolean).map((x) => `<span class="cv-tag">${esc(x)}</span>`).join('<span class="cv-sep">, </span>')}</p></div>`).join('')}</section>` : '';
     case 'kwaliteiten':
       return i.kwaliteiten.length ? `<section class="cv-blok">${kop(t.kwaliteiten)}<ul class="cv-lijst">${i.kwaliteiten.map((x) => `<li>${esc(x.tekst)}</li>`).join('')}</ul></section>` : '';
     case 'interesses':
