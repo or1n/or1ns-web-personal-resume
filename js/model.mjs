@@ -16,6 +16,7 @@ export const BLOKKEN = {
   talen: { label: 'Talen' },
   vaardigheden: { label: 'Vaardigheden' },
   kwaliteiten: { label: 'Kwaliteiten' },
+  interesses: { label: 'Interesses' },
   werk: { label: 'Werkervaring', soort: 'werk' },
   opleiding: { label: 'Opleidingen', soort: 'opleiding' },
   cursus: { label: 'Cursussen en certificaten', soort: 'cursus' },
@@ -25,8 +26,8 @@ export const BLOKKEN = {
 
 // Standard Dutch and English section headings: automated systems (ATS) and AI readers look for these words.
 export const KOPPEN = {
-  nl: { personalia: 'Personalia', talen: 'Talen', vaardigheden: 'Vaardigheden', kwaliteiten: 'Kwaliteiten', werk: 'Werkervaring', opleiding: 'Opleidingen', cursus: 'Cursussen en certificaten', persoonlijk: 'Persoonlijk', levenslijn: 'Tijdlijn', profiel: 'Profiel', heden: 'heden', diploma: 'Diploma behaald', certificaat: 'Certificaat behaald' },
-  en: { personalia: 'Personal details', talen: 'Languages', vaardigheden: 'Skills', kwaliteiten: 'Strengths', werk: 'Work experience', opleiding: 'Education', cursus: 'Courses and certificates', persoonlijk: 'Personal', levenslijn: 'Timeline', profiel: 'Profile', heden: 'present', diploma: 'Diploma obtained', certificaat: 'Certificate obtained' },
+  nl: { personalia: 'Personalia', talen: 'Talen', vaardigheden: 'Vaardigheden', kwaliteiten: 'Kwaliteiten', interesses: 'Interesses', werk: 'Werkervaring', opleiding: 'Opleidingen', cursus: 'Cursussen en certificaten', persoonlijk: 'Persoonlijk', levenslijn: 'Tijdlijn', profiel: 'Profiel', heden: 'heden', diploma: 'Diploma behaald', certificaat: 'Certificaat behaald' },
+  en: { personalia: 'Personal details', talen: 'Languages', vaardigheden: 'Skills', kwaliteiten: 'Strengths', interesses: 'Interests', werk: 'Work experience', opleiding: 'Education', cursus: 'Courses and certificates', persoonlijk: 'Personal', levenslijn: 'Timeline', profiel: 'Profile', heden: 'present', diploma: 'Diploma obtained', certificaat: 'Certificate obtained' },
 };
 
 export const FONTS = {
@@ -58,7 +59,7 @@ export function standaardIndeling() {
     rijen: [
       { id: uid('r'), kolommen: [{ id: uid('k'), breedte: 1, blokken: ['kop'] }] },
       { id: uid('r'), kolommen: [
-        { id: uid('k'), breedte: 1, blokken: ['personalia', 'talen', 'vaardigheden', 'kwaliteiten'] },
+        { id: uid('k'), breedte: 1, blokken: ['personalia', 'talen', 'vaardigheden', 'kwaliteiten', 'interesses'] },
         { id: uid('k'), breedte: 2.3, blokken: ['werk', 'opleiding', 'cursus', 'persoonlijk'] },
       ] },
     ],
@@ -69,7 +70,7 @@ export function standaardIndeling() {
 export function nieuwCV(naam = 'Mijn CV') {
   return {
     id: uid('cv'), naam, taal: 'nl', updated: new Date().toISOString(),
-    inhoud: { persoon: { naam: '', titel: '', intro: '', foto: null }, personalia: [], talen: [], vaardigheden: [], kwaliteiten: [], items: [] },
+    inhoud: { persoon: { naam: '', titel: '', intro: '', foto: null }, personalia: [], talen: [], vaardigheden: [], kwaliteiten: [], interesses: [], items: [] },
     indeling: standaardIndeling(), stijl: { ...STIJL },
   };
 }
@@ -221,6 +222,7 @@ export function herstelCV(cv) {
   i.talen = lijst(i.talen, (x) => ({ naam: String(x.naam || ''), niveau: String(x.niveau || '') }));
   i.vaardigheden = lijst(i.vaardigheden, (x) => ({ groep: String(x.groep || ''), items: String(x.items || '') }));
   i.kwaliteiten = lijst(i.kwaliteiten, (x) => ({ tekst: String(x.tekst || '') }));
+  i.interesses = lijst(i.interesses, (x) => ({ tekst: String(x.tekst || '') }));
   i.items = lijst(i.items, (x) => ({
     soort: SOORTEN.includes(x.soort) ? x.soort : 'werk', titel: String(x.titel || ''), organisatie: String(x.organisatie || ''),
     plaats: String(x.plaats || ''), van: geldigeDatum(x.van) ? x.van || '' : '', tot: geldigeDatum(x.tot) ? x.tot || '' : '', tekst: String(x.tekst || ''), diploma: x.diploma === true,
@@ -257,6 +259,7 @@ export function platteTekst(cv) {
   if (i.vaardigheden.length) out.push('', t.vaardigheden.toUpperCase(), ...i.vaardigheden.map((v) => `${v.groep}: ${v.items}`));
   if (i.talen.length) out.push('', t.talen.toUpperCase(), ...i.talen.map((x) => `${x.naam}${x.niveau ? ` (${x.niveau})` : ''}`));
   if (i.kwaliteiten.length) out.push('', t.kwaliteiten.toUpperCase(), i.kwaliteiten.map((x) => x.tekst).join(', '));
+  if (i.interesses.length) out.push('', t.interesses.toUpperCase(), i.interesses.map((x) => x.tekst).join(', '));
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }
 

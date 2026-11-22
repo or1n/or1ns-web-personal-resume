@@ -77,6 +77,8 @@ function blokHtml(cv, id) {
         <div class="cv-groep"><h3 class="cv-groep__naam">${esc(g.groep)}</h3><p class="cv-tags">${g.items.split(',').map((x) => x.trim()).filter(Boolean).map((x) => `<span class="cv-tag">${esc(x)}</span>`).join('<span class="cv-sep">, </span>')}</p></div>`).join('')}</section>` : '';
     case 'kwaliteiten':
       return i.kwaliteiten.length ? `<section class="cv-blok">${kop(t.kwaliteiten)}<ul class="cv-lijst">${i.kwaliteiten.map((x) => `<li>${esc(x.tekst)}</li>`).join('')}</ul></section>` : '';
+    case 'interesses':
+      return i.interesses.length ? `<section class="cv-blok">${kop(t.interesses)}<ul class="cv-lijst">${i.interesses.map((x) => `<li>${esc(x.tekst)}</li>`).join('')}</ul></section>` : '';
     case 'levenslijn': {
       if (!i.items.length) return '';
       const inhoud = s.levenslijn === 'horizontaal' ? horizontaal(cv) : itemsHtml(cv, nieuwsteEerst(i.items), 'lijn', true);

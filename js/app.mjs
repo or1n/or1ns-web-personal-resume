@@ -91,6 +91,8 @@ function inhoudHtml(c) {
     <div class="cvb-row"><div class="cvb-row__head">${inp(r('vaardigheden', x, 'groep') + ' aria-label="Groep"', x.groep)}${tools('vaardigheden', x.id)}</div>${area(r('vaardigheden', x, 'items') + ' aria-label="Vaardigheden"', x.items, 2)}</div>`).join('')}</div>`, addBtn('vaardigheden'))}
   ${sec('Kwaliteiten', `<div class="cvb-rows">${i.kwaliteiten.map((x) => `
     <div class="cvb-row cvb-row--line">${inp(r('kwaliteiten', x, 'tekst') + ' aria-label="Kwaliteit"', x.tekst)}<span></span><span></span>${tools('kwaliteiten', x.id)}</div>`).join('')}</div>`, addBtn('kwaliteiten'))}
+  ${sec('Interesses', `<div class="cvb-rows">${i.interesses.map((x) => `
+    <div class="cvb-row cvb-row--line">${inp(r('interesses', x, 'tekst') + ' aria-label="Interesse"', x.tekst)}<span></span><span></span>${tools('interesses', x.id)}</div>`).join('')}</div>`, addBtn('interesses'))}
   ${items}`;
 }
 
@@ -142,7 +144,7 @@ panel.addEventListener('wheel', (e) => {
 
 const NIEUW = {
   personalia: () => ({ label: '', waarde: '', tonen: true }), talen: () => ({ naam: '', niveau: '' }),
-  vaardigheden: () => ({ groep: '', items: '' }), kwaliteiten: () => ({ tekst: '' }),
+  vaardigheden: () => ({ groep: '', items: '' }), kwaliteiten: () => ({ tekst: '' }), interesses: () => ({ tekst: '' }),
   items: (soort) => ({ soort, titel: '', organisatie: '', plaats: '', van: '', tot: '', tekst: '' }),
 };
 
