@@ -44,7 +44,7 @@ export const STIJL = {
   accent: '#366341', tekst: '#1f2421', grijs: '#5f6b64', vlak: '#eef3ef',
   fontTekst: 'Inter', fontKop: 'Inter', grootte: 9.5, naamGrootte: 26, kopGrootte: 10.5, kopDikte: 700, regel: 1.45,
   marge: 14, tussenruimte: 7, lijn: 0.6, zijvlak: true, tijdlijn: 'lijn', levenslijn: 'horizontaal', hoofdletterKoppen: true,
-  itemGrootte: 8.5, fotoBreedte: 30, fotoHoogte: 30, fotoVorm: 'rond',
+  itemGrootte: 8.5, kleinGrootte: 7.5, introGrootte: 9.5, fotoBreedte: 30, fotoHoogte: 30, fotoVorm: 'rond',
 };
 // Which part of the photo shows: focus point in % and zoom factor.
 export const FOTO_UITSNEDE = { fotoX: 50, fotoY: 50, fotoZoom: 1 };
@@ -220,12 +220,12 @@ export function herstelCV(cv) {
   const lijst = (v, vorm) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object').map((x) => ({ id: x.id || uid('i'), ...vorm(x) })) : []);
   i.personalia = lijst(i.personalia, (x) => ({ label: String(x.label || ''), waarde: String(x.waarde || ''), tonen: x.tonen !== false }));
   i.talen = lijst(i.talen, (x) => ({ naam: String(x.naam || ''), niveau: String(x.niveau || '') }));
-  i.vaardigheden = lijst(i.vaardigheden, (x) => ({ groep: String(x.groep || ''), items: String(x.items || '') }));
+  i.vaardigheden = lijst(i.vaardigheden, (x) => ({ groep: String(x.groep || ''), items: String(x.items || ''), toelichting: String(x.toelichting || '') }));
   i.kwaliteiten = lijst(i.kwaliteiten, (x) => ({ tekst: String(x.tekst || '') }));
-  i.interesses = lijst(i.interesses, (x) => ({ tekst: String(x.tekst || '') }));
+  i.interesses = lijst(i.interesses, (x) => ({ tekst: String(x.tekst || ''), toelichting: String(x.toelichting || '') }));
   i.items = lijst(i.items, (x) => ({
     soort: SOORTEN.includes(x.soort) ? x.soort : 'werk', titel: String(x.titel || ''), organisatie: String(x.organisatie || ''),
-    plaats: String(x.plaats || ''), van: geldigeDatum(x.van) ? x.van || '' : '', tot: geldigeDatum(x.tot) ? x.tot || '' : '', tekst: String(x.tekst || ''), diploma: x.diploma === true,
+    plaats: String(x.plaats || ''), van: geldigeDatum(x.van) ? x.van || '' : '', tot: geldigeDatum(x.tot) ? x.tot || '' : '', tekst: String(x.tekst || ''), voorbeeld: String(x.voorbeeld || ''), diploma: x.diploma === true,
   }));
   c.inhoud = i;
   c.indeling = herstelIndeling(c.indeling);
@@ -254,12 +254,13 @@ export function platteTekst(cv) {
     for (const x of lijst) {
       out.push(`${[x.titel, x.organisatie].filter(Boolean).join(' – ')}${x.plaats ? `, ${x.plaats}` : ''} (${periode(x, cv.taal)})${x.diploma ? ` – ${diplomaTekst(x, cv.taal)}` : ''}`);
       if (x.tekst) out.push(x.tekst);
+      if (x.voorbeeld) out.push(x.voorbeeld);
     }
   }
-  if (i.vaardigheden.length) out.push('', t.vaardigheden.toUpperCase(), ...i.vaardigheden.map((v) => `${v.groep}: ${v.items}`));
+  if (i.vaardigheden.length) out.push('', t.vaardigheden.toUpperCase(), ...i.vaardigheden.map((v) => `${v.groep}: ${v.items}${v.toelichting ? `. ${v.toelichting}` : ''}`));
   if (i.talen.length) out.push('', t.talen.toUpperCase(), ...i.talen.map((x) => `${x.naam}${x.niveau ? ` (${x.niveau})` : ''}`));
   if (i.kwaliteiten.length) out.push('', t.kwaliteiten.toUpperCase(), i.kwaliteiten.map((x) => x.tekst).join(', '));
-  if (i.interesses.length) out.push('', t.interesses.toUpperCase(), i.interesses.map((x) => x.tekst).join(', '));
+  if (i.interesses.length) out.push('', t.interesses.toUpperCase(), i.interesses.map((x) => (x.toelichting ? `${x.tekst} (${x.toelichting})` : x.tekst)).join(', '));
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }
 

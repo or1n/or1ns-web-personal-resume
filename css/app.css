@@ -108,29 +108,38 @@
 .cv-kopblok__tekst { display: grid; gap: 1.6mm; min-width: 0; }
 .cv-naam { font-family: var(--f-kop); font-size: var(--naam); font-weight: var(--kopdikte); line-height: 1.1; margin: 0; letter-spacing: -.01em; color: var(--tekst); }
 .cv-titel { font-size: calc(var(--grootte) * 1.25); color: var(--accent); font-weight: 600; }
-.cv-intro { color: var(--tekst); max-width: 175mm; display: grid; gap: 1.5mm; }
+.cv-intro { font-size: var(--intro); color: var(--tekst); max-width: 175mm; display: grid; gap: 1.5mm; }
 
 /* personal details, languages, skills */
-.cv-pers { display: grid; grid-template-columns: 1fr; gap: 0; margin: 0; }
-.cv-pers dt { color: var(--grijs); font-size: .86em; margin-top: 1.4mm; }
-.cv-pers dt:first-child { margin-top: 0; }
+/* label beside value; a narrow column still fits because labels are short */
+.cv-pers { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .8mm 2.5mm; margin: 0; }
+.cv-pers dt { color: var(--grijs); font-size: .86em; padding-top: .15em; }
 .cv-pers dd { margin: 0; overflow-wrap: anywhere; }
 .cv-lijst { list-style: none; margin: 0; padding: 0; display: grid; gap: .8mm; }
-.cv-groep { display: grid; gap: .6mm; }
-.cv-groep + .cv-groep { margin-top: 1.6mm; }
+.cv-lijst--loop { display: block; }
+.cv-lijst--loop li { display: inline; }
+.cv-lijst--loop li:not(:last-child)::after { content: " · "; color: var(--grijs); }
+.cv-lijst--twee { grid-template-columns: 1fr 1fr; column-gap: 2mm; }
+/* skill groups: one under the other in a narrow column, side by side in a wide one */
+.cv-groepen { display: grid; grid-template-columns: repeat(auto-fill, minmax(42mm, 1fr)); gap: 2mm 4mm; }
+.cv-groep { display: grid; gap: .6mm; align-content: start; }
 .cv-groep__naam { font-size: 1em; font-weight: 700; margin: 0; }
 .cv-tags { line-height: 1.5; }
 .cv-sep { color: var(--grijs); }
 
 /* items: list and timeline */
 .cv-items { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--ruimte) * .7); }
-.cv-item { display: grid; grid-template-columns: 26mm minmax(0, 1fr); gap: 3mm; break-inside: avoid; }
+.cv { --periode: 19mm; }
+.cv-item { display: grid; grid-template-columns: var(--periode) minmax(0, 1fr); gap: 3mm; break-inside: avoid; }
 .cv-item__periode { color: var(--grijs); font-size: .9em; padding-top: .2mm; font-variant-numeric: tabular-nums; }
 .cv-item__body { display: grid; gap: .6mm; min-width: 0; }
 .cv-item__titel { font-size: 1.05em; font-weight: 700; margin: 0; }
 .cv-item__soort { font-weight: 500; font-size: .78em; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; margin-left: 1.5mm; }
 .cv-item__org { color: var(--accent); font-weight: 500; }
 .cv-item__diploma { color: var(--grijs); font-weight: 400; }
+/* small explanatory text: examples under jobs, skills and interests */
+.cv-klein { font-size: var(--klein); color: var(--grijs); line-height: 1.35; }
+.cv-groep .cv-klein { margin-top: .3mm; }
 .cv-item__tekst, .cv-punten { font-size: var(--itemtekst); color: color-mix(in srgb, var(--tekst) 88%, #fff); }
 .cv-item__tekst { display: grid; gap: .6mm; }
 .cv-punten { margin: .6mm 0 0; padding-left: 4mm; display: grid; gap: .4mm; }
@@ -139,11 +148,11 @@
 .cv-items--compact .cv-item__body { gap: 0; }
 .cv-items--compact .cv-item__titel { font-size: 1em; }
 .cv-items--lijn { position: relative; }
-.cv-items--lijn .cv-item { grid-template-columns: 26mm 4mm minmax(0, 1fr); gap: 2mm; }
+.cv-items--lijn .cv-item { grid-template-columns: var(--periode) 4mm minmax(0, 1fr); gap: 2mm; }
 .cv-items--lijn .cv-item::before { content: ""; grid-column: 2; grid-row: 1; justify-self: center; width: 2.2mm; height: 2.2mm; margin-top: 1mm; border-radius: 50% !important; background: var(--accent); box-shadow: 0 0 0 .8mm #fff; position: relative; z-index: 1; }
 .cv-items--lijn .cv-item__periode { grid-column: 1; grid-row: 1; text-align: right; }
 .cv-items--lijn .cv-item__body { grid-column: 3; grid-row: 1; }
-.cv-items--lijn::before { content: ""; position: absolute; left: calc(26mm + 2mm + 2mm - var(--lijn) / 2); top: 1.5mm; bottom: 1.5mm; border-left: var(--lijn) solid color-mix(in srgb, var(--accent) 45%, transparent); }
+.cv-items--lijn::before { content: ""; position: absolute; left: calc(var(--periode) + 2mm + 2mm - var(--lijn) / 2); top: 1.5mm; bottom: 1.5mm; border-left: var(--lijn) solid color-mix(in srgb, var(--accent) 45%, transparent); }
 
 /* horizontal lifeline */
 .cv-lijn { --baan: 6.2mm; display: grid; gap: 1.5mm; }

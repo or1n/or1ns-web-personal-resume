@@ -25,6 +25,7 @@ function itemsHtml(cv, lijst, variant, metSoort = false) {
         <h3 class="cv-item__titel">${esc(x.titel)}${metSoort ? ` <span class="cv-item__soort">${esc(t[x.soort])}</span>` : ''}</h3>
         ${x.organisatie || x.plaats || x.diploma ? `<p class="cv-item__org">${esc([x.organisatie, x.plaats].filter(Boolean).join(', '))}${x.diploma ? `${x.organisatie || x.plaats ? ' · ' : ''}<span class="cv-item__diploma">${esc(diplomaTekst(x, cv.taal))}</span>` : ''}</p>` : ''}
         ${x.tekst ? `<div class="cv-item__tekst">${tekstBlok(x.tekst)}</div>` : ''}
+        ${x.voorbeeld ? `<p class="cv-klein">${esc(x.voorbeeld)}</p>` : ''}
       </div>
     </li>`).join('')}</ol>`;
 }
@@ -73,12 +74,13 @@ function blokHtml(cv, id) {
     case 'talen':
       return i.talen.length ? `<section class="cv-blok">${kop(t.talen)}<ul class="cv-lijst">${i.talen.map((x) => `<li><span>${esc(x.naam)}</span>${x.niveau ? ` <span class="cv-zacht">· ${esc(x.niveau)}</span>` : ''}</li>`).join('')}</ul></section>` : '';
     case 'vaardigheden':
-      return i.vaardigheden.length ? `<section class="cv-blok">${kop(t.vaardigheden)}${i.vaardigheden.map((g) => `
-        <div class="cv-groep"><h3 class="cv-groep__naam">${esc(g.groep)}</h3><p class="cv-tags">${g.items.split(/,(?![^()]*\))/).map((x) => x.trim()).filter(Boolean).map((x) => `<span class="cv-tag">${esc(x)}</span>`).join('<span class="cv-sep">, </span>')}</p></div>`).join('')}</section>` : '';
+      return i.vaardigheden.length ? `<section class="cv-blok">${kop(t.vaardigheden)}<div class="cv-groepen">${i.vaardigheden.map((g) => `
+        <div class="cv-groep"><h3 class="cv-groep__naam">${esc(g.groep)}</h3><p class="cv-tags">${g.items.split(/,(?![^()]*\))/).map((x) => x.trim()).filter(Boolean).map((x) => `<span class="cv-tag">${esc(x)}</span>`).join('<span class="cv-sep">, </span>')}</p>${g.toelichting ? `<p class="cv-klein">${esc(g.toelichting)}</p>` : ''}</div>`).join('')}</div></section>` : '';
     case 'kwaliteiten':
-      return i.kwaliteiten.length ? `<section class="cv-blok">${kop(t.kwaliteiten)}<ul class="cv-lijst">${i.kwaliteiten.map((x) => `<li>${esc(x.tekst)}</li>`).join('')}</ul></section>` : '';
+      return i.kwaliteiten.length ? `<section class="cv-blok">${kop(t.kwaliteiten)}<ul class="cv-lijst cv-lijst--twee">${i.kwaliteiten.map((x) => `<li>${esc(x.tekst)}</li>`).join('')}</ul></section>` : '';
     case 'interesses':
-      return i.interesses.length ? `<section class="cv-blok">${kop(t.interesses)}<ul class="cv-lijst">${i.interesses.map((x) => `<li>${esc(x.tekst)}</li>`).join('')}</ul></section>` : '';
+      // a running list saves space; the example sits right after each interest in small type
+      return i.interesses.length ? `<section class="cv-blok">${kop(t.interesses)}<ul class="cv-lijst cv-lijst--loop">${i.interesses.map((x) => `<li>${esc(x.tekst)}${x.toelichting ? ` <span class="cv-klein">(${esc(x.toelichting)})</span>` : ''}</li>`).join('')}</ul></section>` : '';
     case 'levenslijn': {
       if (!i.items.length) return '';
       const inhoud = s.levenslijn === 'horizontaal' ? horizontaal(cv) : itemsHtml(cv, nieuwsteEerst(i.items), 'lijn', true);
@@ -98,7 +100,7 @@ export function renderCV(cv, { ats = false } = {}) {
   const vars = [
     `--accent:${s.accent}`, `--tekst:${s.tekst}`, `--grijs:${s.grijs}`, `--vlak:${s.vlak}`,
     `--f-tekst:${FONTS[s.fontTekst] || FONTS.Inter}`, `--f-kop:${FONTS[s.fontKop] || FONTS.Inter}`,
-    `--grootte:${s.grootte}pt`, `--itemtekst:${s.itemGrootte}pt`, `--naam:${s.naamGrootte}pt`, `--kop:${s.kopGrootte}pt`, `--kopdikte:${s.kopDikte}`, `--regel:${s.regel}`,
+    `--grootte:${s.grootte}pt`, `--itemtekst:${s.itemGrootte}pt`, `--klein:${s.kleinGrootte}pt`, `--intro:${s.introGrootte}pt`, `--naam:${s.naamGrootte}pt`, `--kop:${s.kopGrootte}pt`, `--kopdikte:${s.kopDikte}`, `--regel:${s.regel}`,
     `--marge:${s.marge}mm`, `--ruimte:${s.tussenruimte}mm`, `--lijn:${s.lijn}pt`,
   ].join(';');
   const rijen = ats

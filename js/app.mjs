@@ -72,6 +72,7 @@ function inhoudHtml(c) {
         ${field('Soort', `<select class="select" ${r('items', x, 'soort')}>${M.SOORTEN.map((k) => `<option value="${k}"${k === x.soort ? ' selected' : ''}>${esc(t[k])}</option>`).join('')}</select>`)}</div>
       ${s !== 'werk' ? `<label class="check small"><input type="checkbox" ${r('items', x, 'diploma')}${x.diploma ? ' checked' : ''}> ${esc(M.diplomaTekst(x, c.taal))} (tonen)</label>` : ''}
       ${field('Tekst (regels met "- " worden opsommingstekens)', area(r('items', x, 'tekst'), x.tekst))}
+      ${field('Voorbeeld of toelichting (kleine letters)', area(r('items', x, 'voorbeeld'), x.voorbeeld, 2))}
     </div>`).join('')}</div>`, addBtn('items', '+ Toevoegen', `data-soort="${s}"`))).join('');
   return `
   ${sec('Naam en introductie', `
@@ -88,11 +89,11 @@ function inhoudHtml(c) {
   ${sec('Talen', `<div class="cvb-rows">${i.talen.map((x) => `
     <div class="cvb-row cvb-row--line">${inp(r('talen', x, 'naam') + ' aria-label="Taal"', x.naam)}${inp(r('talen', x, 'niveau') + ' aria-label="Niveau"', x.niveau, 'niveau (optioneel)')}<span></span>${tools('talen', x.id)}</div>`).join('')}</div>`, addBtn('talen'))}
   ${sec('Vaardigheden', `<p class="cvb-note">Per groep, gescheiden door komma's. Gebruik de woorden uit de vacature: daar zoekt een ATS op.</p><div class="cvb-rows">${i.vaardigheden.map((x) => `
-    <div class="cvb-row"><div class="cvb-row__head">${inp(r('vaardigheden', x, 'groep') + ' aria-label="Groep"', x.groep)}${tools('vaardigheden', x.id)}</div>${area(r('vaardigheden', x, 'items') + ' aria-label="Vaardigheden"', x.items, 2)}</div>`).join('')}</div>`, addBtn('vaardigheden'))}
+    <div class="cvb-row"><div class="cvb-row__head">${inp(r('vaardigheden', x, 'groep') + ' aria-label="Groep"', x.groep)}${tools('vaardigheden', x.id)}</div>${area(r('vaardigheden', x, 'items') + ' aria-label="Vaardigheden"', x.items, 2)}${inp(r('vaardigheden', x, 'toelichting') + ' aria-label="Toelichting"', x.toelichting, 'toelichting in kleine letters (optioneel)')}</div>`).join('')}</div>`, addBtn('vaardigheden'))}
   ${sec('Kwaliteiten', `<div class="cvb-rows">${i.kwaliteiten.map((x) => `
     <div class="cvb-row cvb-row--line">${inp(r('kwaliteiten', x, 'tekst') + ' aria-label="Kwaliteit"', x.tekst)}<span></span><span></span>${tools('kwaliteiten', x.id)}</div>`).join('')}</div>`, addBtn('kwaliteiten'))}
   ${sec('Interesses', `<div class="cvb-rows">${i.interesses.map((x) => `
-    <div class="cvb-row cvb-row--line">${inp(r('interesses', x, 'tekst') + ' aria-label="Interesse"', x.tekst)}<span></span><span></span>${tools('interesses', x.id)}</div>`).join('')}</div>`, addBtn('interesses'))}
+    <div class="cvb-row cvb-row--line">${inp(r('interesses', x, 'tekst') + ' aria-label="Interesse"', x.tekst)}${inp(r('interesses', x, 'toelichting') + ' aria-label="Toelichting"', x.toelichting, 'voorbeeld (optioneel)')}<span></span>${tools('interesses', x.id)}</div>`).join('')}</div>`, addBtn('interesses'))}
   ${items}`;
 }
 
@@ -144,7 +145,7 @@ panel.addEventListener('wheel', (e) => {
 
 const NIEUW = {
   personalia: () => ({ label: '', waarde: '', tonen: true }), talen: () => ({ naam: '', niveau: '' }),
-  vaardigheden: () => ({ groep: '', items: '' }), kwaliteiten: () => ({ tekst: '' }), interesses: () => ({ tekst: '' }),
+  vaardigheden: () => ({ groep: '', items: '' }), kwaliteiten: () => ({ tekst: '' }), interesses: () => ({ tekst: '', toelichting: '' }),
   items: (soort) => ({ soort, titel: '', organisatie: '', plaats: '', van: '', tot: '', tekst: '' }),
 };
 
@@ -193,7 +194,7 @@ function stijlHtml(c) {
     <button class="btn btn--ghost btn--sm" type="button" data-op="kleuren">Standaard groen</button>`)}
   ${sec('Letters', `<div class="grid-2">${sel('fontTekst', 'Tekst', fonts)}${sel('fontKop', 'Koppen', fonts)}</div>
     <div class="grid-3">${num('grootte', 'Tekst', 7, 13, 0.25, 'pt')}${num('naamGrootte', 'Naam', 14, 44, 1, 'pt')}${num('kopGrootte', 'Koppen', 7, 18, 0.25, 'pt')}</div>
-    <div class="grid-3">${num('itemGrootte', 'Omschrijvingen', 6.5, 12, 0.25, 'pt')}</div>
+    <div class="grid-3">${num('introGrootte', 'Introductie', 7, 13, 0.25, 'pt')}${num('itemGrootte', 'Opsommingen', 6.5, 12, 0.25, 'pt')}${num('kleinGrootte', 'Toelichting', 6, 10, 0.25, 'pt')}</div>
     <div class="grid-2">${sel('kopDikte', 'Dikte koppen', [[400, 'Normaal'], [500, 'Medium'], [600, 'Halfvet'], [700, 'Vet'], [800, 'Extra vet']])}${num('regel', 'Regelafstand', 1, 2, 0.05, '×')}</div>
     ${box('hoofdletterKoppen', 'Koppen in hoofdletters')}`)}
   ${sec('Ruimte en lijnen', `<div class="grid-3">${num('marge', 'Marge', 6, 30, 1, 'mm')}${num('tussenruimte', 'Tussenruimte', 2, 16, 0.5, 'mm')}${num('lijn', 'Lijndikte', 0, 2, 0.1, 'pt')}</div>
