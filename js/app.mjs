@@ -70,6 +70,7 @@ function inhoudHtml(c) {
       <div class="grid-2">${field('Organisatie', inp(r('items', x, 'organisatie'), x.organisatie))}${field('Plaats', inp(r('items', x, 'plaats'), x.plaats))}</div>
       <div class="grid-3">${field('Van', inp(r('items', x, 'van') + ' pattern="[0-9]{4}(-[0-9]{2})?"', x.van, 'JJJJ of JJJJ-MM'))}${field('Tot', inp(r('items', x, 'tot') + ' pattern="[0-9]{4}(-[0-9]{2})?"', x.tot, 'leeg = heden'))}
         ${field('Soort', `<select class="select" ${r('items', x, 'soort')}>${M.SOORTEN.map((k) => `<option value="${k}"${k === x.soort ? ' selected' : ''}>${esc(t[k])}</option>`).join('')}</select>`)}</div>
+      ${s !== 'werk' ? `<label class="check small"><input type="checkbox" ${r('items', x, 'diploma')}${x.diploma ? ' checked' : ''}> ${esc(M.diplomaTekst(x, c.taal))} (tonen)</label>` : ''}
       ${field('Tekst (regels met "- " worden opsommingstekens)', area(r('items', x, 'tekst'), x.tekst))}
     </div>`).join('')}</div>`, addBtn('items', '+ Toevoegen', `data-soort="${s}"`))).join('');
   return `
@@ -190,6 +191,7 @@ function stijlHtml(c) {
     <button class="btn btn--ghost btn--sm" type="button" data-op="kleuren">Standaard groen</button>`)}
   ${sec('Letters', `<div class="grid-2">${sel('fontTekst', 'Tekst', fonts)}${sel('fontKop', 'Koppen', fonts)}</div>
     <div class="grid-3">${num('grootte', 'Tekst', 7, 13, 0.25, 'pt')}${num('naamGrootte', 'Naam', 14, 44, 1, 'pt')}${num('kopGrootte', 'Koppen', 7, 18, 0.25, 'pt')}</div>
+    <div class="grid-3">${num('itemGrootte', 'Omschrijvingen', 6.5, 12, 0.25, 'pt')}</div>
     <div class="grid-2">${sel('kopDikte', 'Dikte koppen', [[400, 'Normaal'], [500, 'Medium'], [600, 'Halfvet'], [700, 'Vet'], [800, 'Extra vet']])}${num('regel', 'Regelafstand', 1, 2, 0.05, '×')}</div>
     ${box('hoofdletterKoppen', 'Koppen in hoofdletters')}`)}
   ${sec('Ruimte en lijnen', `<div class="grid-3">${num('marge', 'Marge', 6, 30, 1, 'mm')}${num('tussenruimte', 'Tussenruimte', 2, 16, 0.5, 'mm')}${num('lijn', 'Lijndikte', 0, 2, 0.1, 'pt')}</div>

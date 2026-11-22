@@ -25,8 +25,8 @@ export const BLOKKEN = {
 
 // Standard Dutch and English section headings: automated systems (ATS) and AI readers look for these words.
 export const KOPPEN = {
-  nl: { personalia: 'Personalia', talen: 'Talen', vaardigheden: 'Vaardigheden', kwaliteiten: 'Kwaliteiten', werk: 'Werkervaring', opleiding: 'Opleidingen', cursus: 'Cursussen en certificaten', persoonlijk: 'Persoonlijk', levenslijn: 'Tijdlijn', profiel: 'Profiel', heden: 'heden' },
-  en: { personalia: 'Personal details', talen: 'Languages', vaardigheden: 'Skills', kwaliteiten: 'Strengths', werk: 'Work experience', opleiding: 'Education', cursus: 'Courses and certificates', persoonlijk: 'Personal', levenslijn: 'Timeline', profiel: 'Profile', heden: 'present' },
+  nl: { personalia: 'Personalia', talen: 'Talen', vaardigheden: 'Vaardigheden', kwaliteiten: 'Kwaliteiten', werk: 'Werkervaring', opleiding: 'Opleidingen', cursus: 'Cursussen en certificaten', persoonlijk: 'Persoonlijk', levenslijn: 'Tijdlijn', profiel: 'Profiel', heden: 'heden', diploma: 'Diploma behaald', certificaat: 'Certificaat behaald' },
+  en: { personalia: 'Personal details', talen: 'Languages', vaardigheden: 'Skills', kwaliteiten: 'Strengths', werk: 'Work experience', opleiding: 'Education', cursus: 'Courses and certificates', persoonlijk: 'Personal', levenslijn: 'Timeline', profiel: 'Profile', heden: 'present', diploma: 'Diploma obtained', certificaat: 'Certificate obtained' },
 };
 
 export const FONTS = {
@@ -43,7 +43,7 @@ export const STIJL = {
   accent: '#366341', tekst: '#1f2421', grijs: '#5f6b64', vlak: '#eef3ef',
   fontTekst: 'Inter', fontKop: 'Inter', grootte: 9.5, naamGrootte: 26, kopGrootte: 10.5, kopDikte: 700, regel: 1.45,
   marge: 14, tussenruimte: 7, lijn: 0.6, zijvlak: true, tijdlijn: 'lijn', levenslijn: 'horizontaal', hoofdletterKoppen: true,
-  fotoBreedte: 30, fotoHoogte: 30, fotoVorm: 'rond',
+  itemGrootte: 8.5, fotoBreedte: 30, fotoHoogte: 30, fotoVorm: 'rond',
 };
 // Which part of the photo shows: focus point in % and zoom factor.
 export const FOTO_UITSNEDE = { fotoX: 50, fotoY: 50, fotoZoom: 1 };
@@ -223,7 +223,7 @@ export function herstelCV(cv) {
   i.kwaliteiten = lijst(i.kwaliteiten, (x) => ({ tekst: String(x.tekst || '') }));
   i.items = lijst(i.items, (x) => ({
     soort: SOORTEN.includes(x.soort) ? x.soort : 'werk', titel: String(x.titel || ''), organisatie: String(x.organisatie || ''),
-    plaats: String(x.plaats || ''), van: geldigeDatum(x.van) ? x.van || '' : '', tot: geldigeDatum(x.tot) ? x.tot || '' : '', tekst: String(x.tekst || ''),
+    plaats: String(x.plaats || ''), van: geldigeDatum(x.van) ? x.van || '' : '', tot: geldigeDatum(x.tot) ? x.tot || '' : '', tekst: String(x.tekst || ''), diploma: x.diploma === true,
   }));
   c.inhoud = i;
   c.indeling = herstelIndeling(c.indeling);
@@ -233,6 +233,8 @@ export function herstelCV(cv) {
   if (!['rond', 'afgerond', 'recht'].includes(c.stijl.fotoVorm)) c.stijl.fotoVorm = 'rond';
   return c;
 }
+
+export const diplomaTekst = (x, taal = 'nl') => KOPPEN[taal][x.soort === 'cursus' ? 'certificaat' : 'diploma'];
 
 // ---------- plain text: what an ATS, AI or screen reader should get, in reading order ----------
 export function platteTekst(cv) {
@@ -248,7 +250,7 @@ export function platteTekst(cv) {
     if (!lijst.length) continue;
     out.push('', t[soort].toUpperCase());
     for (const x of lijst) {
-      out.push(`${[x.titel, x.organisatie].filter(Boolean).join(' – ')}${x.plaats ? `, ${x.plaats}` : ''} (${periode(x, cv.taal)})`);
+      out.push(`${[x.titel, x.organisatie].filter(Boolean).join(' – ')}${x.plaats ? `, ${x.plaats}` : ''} (${periode(x, cv.taal)})${x.diploma ? ` – ${diplomaTekst(x, cv.taal)}` : ''}`);
       if (x.tekst) out.push(x.tekst);
     }
   }

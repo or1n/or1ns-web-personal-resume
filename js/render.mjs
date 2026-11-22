@@ -1,6 +1,6 @@
 // Draws the CV as plain, semantic HTML: real text, one h1, h2 per section, lists for items. No tables, text boxes or
 // text in images, so the PDF keeps a clean text layer in reading order (top to bottom, left column before right).
-import { BLOKKEN, KOPPEN, FONTS, vanSoort, periode, levenslijn, nieuwsteEerst, datumTekst } from './model.mjs';
+import { BLOKKEN, KOPPEN, FONTS, vanSoort, periode, levenslijn, nieuwsteEerst, datumTekst, diplomaTekst } from './model.mjs';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const alinea = (s) => esc(s).split(/\n{2,}/).map((p) => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
@@ -23,8 +23,8 @@ function itemsHtml(cv, lijst, variant, metSoort = false) {
       <p class="cv-item__periode">${esc(periode(x, cv.taal))}</p>
       <div class="cv-item__body">
         <h3 class="cv-item__titel">${esc(x.titel)}${metSoort ? ` <span class="cv-item__soort">${esc(t[x.soort])}</span>` : ''}</h3>
-        ${x.organisatie || x.plaats ? `<p class="cv-item__org">${esc([x.organisatie, x.plaats].filter(Boolean).join(', '))}</p>` : ''}
-        ${tekstBlok(x.tekst)}
+        ${x.organisatie || x.plaats || x.diploma ? `<p class="cv-item__org">${esc([x.organisatie, x.plaats].filter(Boolean).join(', '))}${x.diploma ? `${x.organisatie || x.plaats ? ' · ' : ''}<span class="cv-item__diploma">${esc(diplomaTekst(x, cv.taal))}</span>` : ''}</p>` : ''}
+        ${x.tekst ? `<div class="cv-item__tekst">${tekstBlok(x.tekst)}</div>` : ''}
       </div>
     </li>`).join('')}</ol>`;
 }
@@ -85,7 +85,7 @@ function blokHtml(cv, id) {
     default: {
       const soort = BLOKKEN[id]?.soort;
       const lijst = soort ? vanSoort(cv, soort) : [];
-      return lijst.length ? `<section class="cv-blok">${kop(t[soort])}${itemsHtml(cv, lijst, s.tijdlijn)}</section>` : '';
+      return lijst.length ? `<section class="cv-blok">${kop(t[soort])}${itemsHtml(cv, lijst, `${s.tijdlijn}${soort === 'cursus' ? ' cv-items--compact' : ''}`)}</section>` : '';
     }
   }
 }
@@ -96,7 +96,7 @@ export function renderCV(cv, { ats = false } = {}) {
   const vars = [
     `--accent:${s.accent}`, `--tekst:${s.tekst}`, `--grijs:${s.grijs}`, `--vlak:${s.vlak}`,
     `--f-tekst:${FONTS[s.fontTekst] || FONTS.Inter}`, `--f-kop:${FONTS[s.fontKop] || FONTS.Inter}`,
-    `--grootte:${s.grootte}pt`, `--naam:${s.naamGrootte}pt`, `--kop:${s.kopGrootte}pt`, `--kopdikte:${s.kopDikte}`, `--regel:${s.regel}`,
+    `--grootte:${s.grootte}pt`, `--itemtekst:${s.itemGrootte}pt`, `--naam:${s.naamGrootte}pt`, `--kop:${s.kopGrootte}pt`, `--kopdikte:${s.kopDikte}`, `--regel:${s.regel}`,
     `--marge:${s.marge}mm`, `--ruimte:${s.tussenruimte}mm`, `--lijn:${s.lijn}pt`,
   ].join(';');
   const rijen = ats

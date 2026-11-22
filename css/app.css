@@ -85,7 +85,7 @@
 .cv p { margin: 0; }
 .cv-rij { display: grid; gap: calc(var(--ruimte) * 1.4); align-items: start; }
 .cv-kol { display: grid; gap: var(--ruimte); align-content: start; min-width: 0; }
-.cv-kol--zij { background: var(--vlak); padding: calc(var(--ruimte) * 0.9); border-radius: 2mm; align-self: stretch; }
+.cv-kol--zij { background: var(--vlak); padding: calc(var(--ruimte) * 0.9); border-radius: 2mm !important; align-self: stretch; }
 .cv-blok { display: grid; gap: calc(var(--ruimte) * 0.45); min-width: 0; break-inside: avoid-page; }
 .cv-kop { font-family: var(--f-kop); font-size: var(--kop); font-weight: var(--kopdikte); color: var(--accent); margin: 0; padding-bottom: 1.2mm; border-bottom: var(--lijn) solid color-mix(in srgb, var(--accent) 45%, transparent); letter-spacing: .01em; }
 .cv--caps .cv-kop { text-transform: uppercase; letter-spacing: .08em; font-size: calc(var(--kop) * .92); }
@@ -95,9 +95,12 @@
 .cv-kopblok { display: flex; gap: calc(var(--ruimte) * 1.4); align-items: center; padding-bottom: calc(var(--ruimte) * .6); border-bottom: var(--lijn) solid color-mix(in srgb, var(--accent) 45%, transparent); }
 .cv-foto, .cvb-kader { overflow: hidden; flex: none; }
 .cv-foto img, .cvb-kader img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.cv-foto--rond, .cvb-kader--rond { border-radius: 50%; }
-.cv-foto--afgerond { border-radius: 3mm; }
-.cvb-kader--afgerond { border-radius: 10px; }
+/* the shared design squares every corner with !important; the CV's own shapes need !important to win */
+.cv-foto--rond, .cvb-kader--rond { border-radius: 50% !important; }
+.cv-foto--afgerond { border-radius: 3mm !important; }
+.cvb-kader--afgerond { border-radius: 10px !important; }
+.cv-foto--recht, .cvb-kader--recht { border-radius: 0 !important; }
+.cv-foto img, .cvb-kader img { border-radius: 0 !important; }
 .cvb-kader { cursor: grab; touch-action: none; border: var(--border-w) solid var(--border); background: #fff; margin: 0 auto; }
 .cvb-kader:active { cursor: grabbing; }
 .cvb-fotobox { display: grid; gap: var(--space-2); padding: var(--space-2); background: var(--panel-2); border: var(--border-w) solid var(--border); border-radius: var(--radius); }
@@ -127,10 +130,17 @@
 .cv-item__titel { font-size: 1.05em; font-weight: 700; margin: 0; }
 .cv-item__soort { font-weight: 500; font-size: .78em; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; margin-left: 1.5mm; }
 .cv-item__org { color: var(--accent); font-weight: 500; }
+.cv-item__diploma { color: var(--grijs); font-weight: 400; }
+.cv-item__tekst, .cv-punten { font-size: var(--itemtekst); color: color-mix(in srgb, var(--tekst) 88%, #fff); }
+.cv-item__tekst { display: grid; gap: .6mm; }
 .cv-punten { margin: .6mm 0 0; padding-left: 4mm; display: grid; gap: .4mm; }
+/* courses: short, one line each */
+.cv-items--compact { gap: calc(var(--ruimte) * .35); }
+.cv-items--compact .cv-item__body { gap: 0; }
+.cv-items--compact .cv-item__titel { font-size: 1em; }
 .cv-items--lijn { position: relative; }
 .cv-items--lijn .cv-item { grid-template-columns: 26mm 4mm minmax(0, 1fr); gap: 2mm; }
-.cv-items--lijn .cv-item::before { content: ""; grid-column: 2; grid-row: 1; justify-self: center; width: 2.2mm; height: 2.2mm; margin-top: 1mm; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 .8mm #fff; position: relative; z-index: 1; }
+.cv-items--lijn .cv-item::before { content: ""; grid-column: 2; grid-row: 1; justify-self: center; width: 2.2mm; height: 2.2mm; margin-top: 1mm; border-radius: 50% !important; background: var(--accent); box-shadow: 0 0 0 .8mm #fff; position: relative; z-index: 1; }
 .cv-items--lijn .cv-item__periode { grid-column: 1; grid-row: 1; text-align: right; }
 .cv-items--lijn .cv-item__body { grid-column: 3; grid-row: 1; }
 .cv-items--lijn::before { content: ""; position: absolute; left: calc(26mm + 2mm + 2mm - var(--lijn) / 2); top: 1.5mm; bottom: 1.5mm; border-left: var(--lijn) solid color-mix(in srgb, var(--accent) 45%, transparent); }
@@ -140,7 +150,7 @@
 .cv-lijn__soort { display: grid; grid-template-columns: 24mm minmax(0, 1fr); gap: 2mm; align-items: start; }
 .cv-lijn__label { font-size: .85em; color: var(--grijs); padding-top: 1mm; }
 .cv-lijn__vak { position: relative; height: calc(var(--banen) * var(--baan)); border-left: var(--lijn) solid #d5dbd7; }
-.cv-lijn__balk { position: absolute; height: calc(var(--baan) - 1.2mm); margin: 0; border-radius: 1.2mm; background: color-mix(in srgb, var(--accent) 16%, #fff); border-left: 1mm solid var(--accent); font-size: .78em; line-height: 1.2; padding: .6mm 1.2mm; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cv-lijn__balk { position: absolute; height: calc(var(--baan) - 1.2mm); margin: 0; border-radius: 1.2mm !important; background: color-mix(in srgb, var(--accent) 16%, #fff); border-left: 1mm solid var(--accent); font-size: .78em; line-height: 1.2; padding: .6mm 1.2mm; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .cv-lijn__balk--opleiding { background: color-mix(in srgb, var(--accent) 9%, #fff); border-left-color: color-mix(in srgb, var(--accent) 65%, #fff); }
 .cv-lijn__balk--cursus, .cv-lijn__balk--persoonlijk { background: #f3f5f4; border-left-color: var(--grijs); }
 .cv-lijn__jaren { position: relative; height: 4mm; margin-left: 26mm; border-top: var(--lijn) solid #c9cfcb; font-size: .75em; color: var(--grijs); }
