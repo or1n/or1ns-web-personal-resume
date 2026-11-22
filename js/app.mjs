@@ -66,7 +66,8 @@ function inhoudHtml(c) {
   const items = M.SOORTEN.map((s) => sec(t[s], `<div class="cvb-rows">${M.vanSoort(c, s).map((x) => `
     <div class="cvb-row">
       <div class="cvb-row__head"><strong>${esc(x.titel || 'Nieuw')}</strong>${tools('items', x.id)}</div>
-      ${field('Functie / opleiding', inp(r('items', x, 'titel'), x.titel))}
+      ${s === 'werk' ? field('Functie', inp(r('items', x, 'titel'), x.titel))
+        : `<div class="grid-2">${field('Niveau (vet, optioneel)', inp(r('items', x, 'niveau'), x.niveau, 'bijv. HBO Bachelor'))}${field('Opleiding / cursus', inp(r('items', x, 'titel'), x.titel))}</div>`}
       <div class="grid-2">${field('Organisatie', inp(r('items', x, 'organisatie'), x.organisatie))}${field('Plaats', inp(r('items', x, 'plaats'), x.plaats))}</div>
       <div class="grid-3">${field('Van', inp(r('items', x, 'van') + ' pattern="[0-9]{4}(-[0-9]{2})?"', x.van, 'JJJJ of JJJJ-MM'))}${field('Tot', inp(r('items', x, 'tot') + ' pattern="[0-9]{4}(-[0-9]{2})?"', x.tot, 'leeg = heden'))}
         ${field('Soort', `<select class="select" ${r('items', x, 'soort')}>${M.SOORTEN.map((k) => `<option value="${k}"${k === x.soort ? ' selected' : ''}>${esc(t[k])}</option>`).join('')}</select>`)}</div>

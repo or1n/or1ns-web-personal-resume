@@ -144,7 +144,15 @@
 .cv-item__tekst { display: grid; gap: .6mm; }
 .cv-punten { margin: .6mm 0 0; padding-left: 4mm; display: grid; gap: .4mm; }
 /* courses: short, one line each */
+.cv-item__titel--niveau { font-weight: 400; }
+.cv-item__titel--niveau strong { font-weight: 700; }
+/* courses: no date column (it would push the text far right in a narrow column); the year sits above the title */
 .cv-items--compact { gap: calc(var(--ruimte) * .35); }
+.cv-items.cv-items--compact::before { display: none; }
+.cv-items--compact .cv-item { grid-template-columns: minmax(0, 1fr) !important; gap: 0; }
+.cv-items--compact .cv-item::before { display: none; }
+.cv-items--compact .cv-item__periode, .cv-items--compact .cv-item__body { grid-column: 1 !important; grid-row: auto !important; text-align: left !important; }
+.cv-items--compact .cv-item__periode { font-size: var(--klein); }
 .cv-items--compact .cv-item__body { gap: 0; }
 .cv-items--compact .cv-item__titel { font-size: 1em; }
 .cv-items--lijn { position: relative; }

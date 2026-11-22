@@ -22,7 +22,7 @@ function itemsHtml(cv, lijst, variant, metSoort = false) {
     <li class="cv-item">
       <p class="cv-item__periode">${esc(periode(x, cv.taal))}</p>
       <div class="cv-item__body">
-        <h3 class="cv-item__titel">${esc(x.titel)}${metSoort ? ` <span class="cv-item__soort">${esc(t[x.soort])}</span>` : ''}</h3>
+        <h3 class="cv-item__titel${x.niveau ? ' cv-item__titel--niveau' : ''}">${x.niveau ? `<strong>${esc(x.niveau)}</strong> ` : ''}${esc(x.titel)}${metSoort ? ` <span class="cv-item__soort">${esc(t[x.soort])}</span>` : ''}</h3>
         ${x.organisatie || x.plaats || x.diploma ? `<p class="cv-item__org">${esc([x.organisatie, x.plaats].filter(Boolean).join(', '))}${x.diploma ? `${x.organisatie || x.plaats ? ' · ' : ''}<span class="cv-item__diploma">${esc(diplomaTekst(x, cv.taal))}</span>` : ''}</p>` : ''}
         ${x.tekst ? `<div class="cv-item__tekst">${tekstBlok(x.tekst)}</div>` : ''}
         ${x.voorbeeld ? `<p class="cv-klein">${esc(x.voorbeeld)}</p>` : ''}

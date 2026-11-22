@@ -224,7 +224,7 @@ export function herstelCV(cv) {
   i.kwaliteiten = lijst(i.kwaliteiten, (x) => ({ tekst: String(x.tekst || '') }));
   i.interesses = lijst(i.interesses, (x) => ({ tekst: String(x.tekst || ''), toelichting: String(x.toelichting || '') }));
   i.items = lijst(i.items, (x) => ({
-    soort: SOORTEN.includes(x.soort) ? x.soort : 'werk', titel: String(x.titel || ''), organisatie: String(x.organisatie || ''),
+    soort: SOORTEN.includes(x.soort) ? x.soort : 'werk', niveau: String(x.niveau || ''), titel: String(x.titel || ''), organisatie: String(x.organisatie || ''),
     plaats: String(x.plaats || ''), van: geldigeDatum(x.van) ? x.van || '' : '', tot: geldigeDatum(x.tot) ? x.tot || '' : '', tekst: String(x.tekst || ''), voorbeeld: String(x.voorbeeld || ''), diploma: x.diploma === true,
   }));
   c.inhoud = i;
@@ -252,7 +252,7 @@ export function platteTekst(cv) {
     if (!lijst.length) continue;
     out.push('', t[soort].toUpperCase());
     for (const x of lijst) {
-      out.push(`${[x.titel, x.organisatie].filter(Boolean).join(' – ')}${x.plaats ? `, ${x.plaats}` : ''} (${periode(x, cv.taal)})${x.diploma ? ` – ${diplomaTekst(x, cv.taal)}` : ''}`);
+      out.push(`${[[x.niveau, x.titel].filter(Boolean).join(' '), x.organisatie].filter(Boolean).join(' – ')}${x.plaats ? `, ${x.plaats}` : ''} (${periode(x, cv.taal)})${x.diploma ? ` – ${diplomaTekst(x, cv.taal)}` : ''}`);
       if (x.tekst) out.push(x.tekst);
       if (x.voorbeeld) out.push(x.voorbeeld);
     }
