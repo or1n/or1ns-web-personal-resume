@@ -43,6 +43,14 @@ function horizontaal(cv) {
   </div>`;
 }
 
+/** The photo in its frame: size and shape from the style, the shown part (focus point and zoom) from the person. */
+export function fotoHoogteBreedte(s) { return `width:${s.fotoBreedte}mm;height:${s.fotoHoogte}mm`; }
+export function fotoHtml(p, s, cls, alt = '', maat = fotoHoogteBreedte(s)) {
+  const pos = `${p.fotoX ?? 50}% ${p.fotoY ?? 50}%`;
+  return `<div class="${cls} ${cls}--${s.fotoVorm || 'rond'}" style="${maat}"><img src="${esc(p.foto)}" alt="${alt}" draggable="false"
+    style="object-position:${pos};transform-origin:${pos};transform:scale(${p.fotoZoom ?? 1})"></div>`;
+}
+
 function blokHtml(cv, id) {
   const i = cv.inhoud, s = cv.stijl, t = KOPPEN[cv.taal];
   const kop = (tekst) => `<h2 class="cv-kop">${esc(tekst)}</h2>`;
@@ -50,7 +58,7 @@ function blokHtml(cv, id) {
     case 'kop': {
       const p = i.persoon;
       return `<header class="cv-blok cv-kopblok">
-        ${p.foto ? `<img class="cv-foto" src="${esc(p.foto)}" alt="${esc(p.naam)}">` : ''}
+        ${p.foto ? fotoHtml(p, s, 'cv-foto', esc(p.naam)) : ''}
         <div class="cv-kopblok__tekst">
           <h1 class="cv-naam">${esc(p.naam)}</h1>
           ${p.titel ? `<p class="cv-titel">${esc(p.titel)}</p>` : ''}

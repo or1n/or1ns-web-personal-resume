@@ -43,7 +43,11 @@ export const STIJL = {
   accent: '#366341', tekst: '#1f2421', grijs: '#5f6b64', vlak: '#eef3ef',
   fontTekst: 'Inter', fontKop: 'Inter', grootte: 9.5, naamGrootte: 26, kopGrootte: 10.5, kopDikte: 700, regel: 1.45,
   marge: 14, tussenruimte: 7, lijn: 0.6, zijvlak: true, tijdlijn: 'lijn', levenslijn: 'horizontaal', hoofdletterKoppen: true,
+  fotoBreedte: 30, fotoHoogte: 30, fotoVorm: 'rond',
 };
+// Which part of the photo shows: focus point in % and zoom factor.
+export const FOTO_UITSNEDE = { fotoX: 50, fotoY: 50, fotoZoom: 1 };
+const klem = (v, min, max, d) => (Number.isFinite(Number(v)) ? Math.min(max, Math.max(min, Number(v))) : d);
 
 let n = 0;
 export const uid = (p = 'x') => `${p}${Date.now().toString(36)}${(n++).toString(36)}`;
@@ -208,7 +212,10 @@ export function herstelCV(cv) {
   c.id = typeof c.id === 'string' && /^[\w-]{1,64}$/.test(c.id) ? c.id : uid('cv');
   c.taal = c.taal === 'en' ? 'en' : 'nl';
   const i = { ...basis.inhoud, ...(c.inhoud || {}) };
-  i.persoon = { ...basis.inhoud.persoon, ...(i.persoon || {}) };
+  i.persoon = { ...basis.inhoud.persoon, ...FOTO_UITSNEDE, ...(i.persoon || {}) };
+  i.persoon.fotoX = klem(i.persoon.fotoX, 0, 100, 50);
+  i.persoon.fotoY = klem(i.persoon.fotoY, 0, 100, 50);
+  i.persoon.fotoZoom = klem(i.persoon.fotoZoom, 1, 4, 1);
   const lijst = (v, vorm) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object').map((x) => ({ id: x.id || uid('i'), ...vorm(x) })) : []);
   i.personalia = lijst(i.personalia, (x) => ({ label: String(x.label || ''), waarde: String(x.waarde || ''), tonen: x.tonen !== false }));
   i.talen = lijst(i.talen, (x) => ({ naam: String(x.naam || ''), niveau: String(x.niveau || '') }));
@@ -221,6 +228,9 @@ export function herstelCV(cv) {
   c.inhoud = i;
   c.indeling = herstelIndeling(c.indeling);
   c.stijl = { ...STIJL, ...(c.stijl || {}) };
+  c.stijl.fotoBreedte = klem(c.stijl.fotoBreedte, 10, 80, 30);
+  c.stijl.fotoHoogte = klem(c.stijl.fotoHoogte, 10, 100, 30);
+  if (!['rond', 'afgerond', 'recht'].includes(c.stijl.fotoVorm)) c.stijl.fotoVorm = 'rond';
   return c;
 }
 

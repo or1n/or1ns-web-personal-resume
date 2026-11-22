@@ -4,7 +4,7 @@ import { ask } from '/shared/js/dialog.mjs';
 import { toast, initFeedback } from '/shared/js/feedback.mjs';
 import { fileToDataUrl } from '/shared/js/image.mjs';
 import * as M from './model.mjs';
-import { renderCV } from './render.mjs';
+import { renderCV, fotoHtml } from './render.mjs';
 import { load, save } from './store.mjs';
 import { startCV } from './seed.mjs';
 
@@ -77,9 +77,10 @@ function inhoudHtml(c) {
     ${field('Volledige naam', inp(f('naam'), p.naam))}
     ${field('Functietitel of richting (optioneel)', inp(f('titel'), p.titel))}
     ${field('Introductie', area(f('intro'), p.intro, 5))}
-    <div class="cvb-sec__head">${p.foto ? `<img class="cvb-foto" src="${esc(p.foto)}" alt="">` : '<span class="cvb-note">Geen foto (in Nederland optioneel)</span>'}
-      <span><label class="btn btn--ghost btn--sm file-btn">Foto kiezen<input type="file" accept="image/png,image/jpeg,image/webp" id="foto"></label>
-      ${p.foto ? '<button class="btn btn--ghost btn--sm" type="button" data-op="geenfoto">Weghalen</button>' : ''}</span></div>`)}
+    <div class="cvb-sec__head">${p.foto ? '<strong class="small">Foto</strong>' : '<span class="cvb-note">Geen foto (in Nederland optioneel)</span>'}
+      <span><label class="btn btn--ghost btn--sm file-btn">${p.foto ? 'Andere foto' : 'Foto kiezen'}<input type="file" accept="image/png,image/jpeg,image/webp" id="foto"></label>
+      ${p.foto ? '<button class="btn btn--ghost btn--sm" type="button" data-op="geenfoto">Weghalen</button>' : ''}</span></div>
+    ${p.foto ? fotoEditor(c) : ''}`)}
   ${sec('Personalia', `<p class="cvb-note">Vinkje = tonen op het CV. Geboortedatum, geslacht en foto zijn in Nederland niet verplicht.</p><div class="cvb-rows">${i.personalia.map((x) => `
     <div class="cvb-row cvb-row--line">${inp(r('personalia', x, 'label') + ' aria-label="Label"', x.label)}${inp(r('personalia', x, 'waarde') + ' aria-label="Waarde"', x.waarde)}
       <input type="checkbox" ${r('personalia', x, 'tonen')}${x.tonen ? ' checked' : ''} aria-label="Tonen">${tools('personalia', x.id)}</div>`).join('')}</div>`, addBtn('personalia'))}
@@ -91,6 +92,52 @@ function inhoudHtml(c) {
     <div class="cvb-row cvb-row--line">${inp(r('kwaliteiten', x, 'tekst') + ' aria-label="Kwaliteit"', x.tekst)}<span></span><span></span>${tools('kwaliteiten', x.id)}</div>`).join('')}</div>`, addBtn('kwaliteiten'))}
   ${items}`;
 }
+
+// Photo frame: size and shape, plus which part shows (drag in the frame, or the sliders).
+const kaderMaat = (s) => { const k = Math.min(4, 200 / s.fotoBreedte, 200 / s.fotoHoogte); return `width:${s.fotoBreedte * k}px;height:${s.fotoHoogte * k}px`; };
+function fotoEditor(c) {
+  const p = c.inhoud.persoon, s = c.stijl;
+  const num = (k, l, min, max) => field(`${l} (mm)`, `<input class="input" type="number" data-s="${k}" min="${min}" max="${max}" step="1" value="${s[k]}">`);
+  const schuif = (k, l, min, max, step) => field(l, `<input type="range" data-foto="${k}" min="${min}" max="${max}" step="${step}" value="${p[k]}">`);
+  return `<div class="cvb-fotobox">
+    ${fotoHtml(p, s, 'cvb-kader', '', kaderMaat(s))}
+    <p class="cvb-note" style="text-align:center">Sleep in het kader om te kiezen welk deel te zien is.</p>
+    <div class="grid-3">${num('fotoBreedte', 'Breedte', 10, 80)}${num('fotoHoogte', 'Hoogte', 10, 100)}
+      ${field('Vorm', `<select class="select" data-s="fotoVorm">${[['rond', 'Rond'], ['afgerond', 'Afgeronde hoeken'], ['recht', 'Recht']].map(([v, t]) => `<option value="${v}"${s.fotoVorm === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`)}</div>
+    ${schuif('fotoZoom', 'Inzoomen', 1, 4, 0.05)}
+    <div class="grid-2">${schuif('fotoX', 'Links – rechts', 0, 100, 1)}${schuif('fotoY', 'Boven – onder', 0, 100, 1)}</div>
+    <button class="btn btn--ghost btn--sm" type="button" data-op="fotoreset">Uitsnede herstellen</button>
+  </div>`;
+}
+function fotoBijwerken() {
+  const p = cv().inhoud.persoon, img = panel.querySelector('.cvb-kader img');
+  if (img) { const pos = `${p.fotoX}% ${p.fotoY}%`; Object.assign(img.style, { objectPosition: pos, transformOrigin: pos, transform: `scale(${p.fotoZoom})` }); }
+  for (const k of ['fotoX', 'fotoY', 'fotoZoom']) { const r = panel.querySelector(`[data-foto="${k}"]`); if (r && document.activeElement !== r) r.value = p[k]; }
+  changed();
+}
+// drag in the frame: moving right shows more of the left side, like moving the photo itself
+let pan = null;
+panel.addEventListener('pointerdown', (e) => {
+  const k = e.target.closest('.cvb-kader'); if (!k) return;
+  const p = cv().inhoud.persoon;
+  pan = { x: e.clientX, y: e.clientY, fx: p.fotoX, fy: p.fotoY, w: k.clientWidth, h: k.clientHeight };
+  k.setPointerCapture(e.pointerId); e.preventDefault();
+});
+panel.addEventListener('pointermove', (e) => {
+  if (!pan) return;
+  const p = cv().inhoud.persoon, f = 100 / p.fotoZoom;
+  p.fotoX = Math.round(Math.min(100, Math.max(0, pan.fx - ((e.clientX - pan.x) / pan.w) * f)));
+  p.fotoY = Math.round(Math.min(100, Math.max(0, pan.fy - ((e.clientY - pan.y) / pan.h) * f)));
+  fotoBijwerken();
+});
+panel.addEventListener('pointerup', () => { pan = null; });
+panel.addEventListener('wheel', (e) => {
+  if (!e.target.closest('.cvb-kader')) return;
+  e.preventDefault();
+  const p = cv().inhoud.persoon;
+  p.fotoZoom = Math.round(Math.min(4, Math.max(1, p.fotoZoom - Math.sign(e.deltaY) * 0.1)) * 100) / 100;
+  fotoBijwerken();
+}, { passive: false });
 
 const NIEUW = {
   personalia: () => ({ label: '', waarde: '', tonen: true }), talen: () => ({ naam: '', niveau: '' }),
@@ -183,7 +230,9 @@ panel.addEventListener('input', (e) => {
     if (k && v >= 0.5 && v <= 5) { k.breedte = v; el.closest('.cvb-mapcol').style.flex = v; changed(); }
     return;
   }
+  if (el.dataset.foto) { c.inhoud.persoon[el.dataset.foto] = Number(el.value); return fotoBijwerken(); }
   if (el.dataset.s) {
+    if (el.dataset.s.startsWith('foto') && view === 'inhoud') queueMicrotask(() => { const k = panel.querySelector('.cvb-kader'); if (k) { k.setAttribute('style', kaderMaat(c.stijl)); k.className = `cvb-kader cvb-kader--${c.stijl.fotoVorm}`; } });
     const s = c.stijl, k = el.dataset.s;
     if (el.type === 'checkbox') s[k] = el.checked;
     else if (el.type === 'number' || k === 'kopDikte') { const v = Number(el.value); if (!Number.isFinite(v) || el.value === '') return; s[k] = v; }
@@ -211,8 +260,9 @@ panel.addEventListener('change', async (e) => {
   if (e.target.id === 'foto' && e.target.files[0]) {
     const f = e.target.files[0];
     if (f.size > 1_500_000) return toast('Foto is groter dan 1,5 MB. Kies een kleinere.', { tone: 'warn' });
-    cv().inhoud.persoon.foto = await fileToDataUrl(f);
+    Object.assign(cv().inhoud.persoon, { foto: await fileToDataUrl(f) }, M.FOTO_UITSNEDE);
     changed(true);
+    toast('Sleep in het kader om te kiezen welk deel van de foto te zien is; scroll of de schuif om in te zoomen.', { tone: 'info' });
   }
   if (e.target.id === 'import' && e.target.files[0]) {
     try {
@@ -238,6 +288,7 @@ panel.addEventListener('click', async (e) => {
       c.inhoud[l] = c.inhoud[l].filter((y) => y.id !== b.dataset.id); return changed(true);
     }
     case 'op': case 'neer': verschuif(c.inhoud[l], b.dataset.id, op === 'op' ? -1 : 1); return changed(true);
+    case 'fotoreset': Object.assign(c.inhoud.persoon, M.FOTO_UITSNEDE); return changed(true);
     case 'geenfoto': c.inhoud.persoon.foto = null; return changed(true);
     case 'ori': ind.oriëntatie = b.dataset.v; return changed(true);
     case 'verberg': return set(M.verplaatsBlok(ind, b.dataset.blokId, 'verborgen'));
