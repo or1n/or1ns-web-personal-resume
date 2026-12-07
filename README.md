@@ -1,6 +1,8 @@
 # CV builder
 
-> **How this is made:** I am a software developer (or1n). I build and learn in the open, and I use Claude (Anthropic) as a coding assistant: for drafting, reviewing and explaining code. I write, test and decide on every change myself. This is stated openly, not hidden.
+<!-- shared:begin -->
+> **How this is made.** I'm a software developer (or1n). I build and learn in the open and use AI coding assistants, mainly Claude (Anthropic), to draft, review and explain code. I design, test and decide every change myself. This is stated openly.
+<!-- shared:end -->
 
 Local web app for a Dutch (or English) CV, built on the shared design in `web-apps/shared`.
 
