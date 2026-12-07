@@ -37,7 +37,7 @@ function preview() {
   $('#page-rule').textContent = `@page { size: A4 ${c.indeling.oriëntatie === 'liggend' ? 'landscape' : 'portrait'}; margin: ${c.stijl.marge}mm; }`;
   $('#ld').textContent = JSON.stringify(M.jsonLd(c));
   $('#cv-naam-sub').textContent = c.naam;
-  document.title = `${c.inhoud.persoon.naam || 'CV'} · CV builder`;
+  document.title = `${c.inhoud.persoon.naam || 'CV'} · Resume Builder`;
   requestAnimationFrame(() => {
     const art = sheet.querySelector('.cv'); if (!art) return;
     const ratio = c.indeling.oriëntatie === 'liggend' ? 297 / 210 : 210 / 297; // page height = width / ratio
