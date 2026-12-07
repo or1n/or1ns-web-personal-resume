@@ -367,7 +367,7 @@ document.addEventListener('click', (e) => { if (e.target.id === 'txt-dl') downlo
 
 // ---------- start ----------
 initFeedback();
-initTheme({ button: $('#btn-theme'), icon: $('#theme-icon'), key: 'cv-theme' });
+initTheme({ key: 'cv-theme' });   // the theme button is the shared header's
 initTabs($('#tabs'), (v) => { view = v; drawPanel(); });
 try {
   const d = await load();
