@@ -4,8 +4,7 @@
 //   backups/cv-<day>.json   one copy per day, made before the first change of that day
 // It answers only on this PC and only to its own page (shared guard).
 //
-// Run:   node server.mjs      then open http://localhost:8771
-import { createServer } from "node:http";
+// Served by the Personal suite only: http://localhost:8780/resume/
 import { shield } from "../../shared/node/guard.mjs";
 import { userDataDir, startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
 import { mkdir, copyFile, stat } from "node:fs/promises";
@@ -22,7 +21,7 @@ const DATA = userDataDir({ suite: "PersonalSuite", app: "resume", legacy: LEGACY
 const STORE = { suite: "PersonalSuite", app: "resume", dir: DATA }; startMirror(STORE);
 const FILE = join(DATA, "cv.json");
 const BACKUPS = join(DATA, "backups");
-const PORT = Number(process.env.SUITE_PORT || process.env.PORT) || 8771;
+const PORT = Number(process.env.SUITE_PORT || process.env.PORT) || 8780;   // the Personal suite's port (one port per suite)
 const HEADER = "x-cv-app";
 const MAX_FOTO = 2_100_000; // a 1.5 MB photo as a data URL
 
@@ -96,7 +95,7 @@ export const handler = async (req, res) => {
 };
 
 // run on its own, or mounted by the personal suite server (one port for every personal app)
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) createServer(handler).listen(PORT, "127.0.0.1", () => {
-  console.log(`CV: http://localhost:${PORT}`);
-  console.log(`Data folder: ${DATA}`);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  console.log("Resume Builder runs inside the Personal suite: start personal/tray/Start Personal.cmd, then open http://localhost:8780/resume/");
+  process.exit(1);
+}
