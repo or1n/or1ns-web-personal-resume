@@ -16,7 +16,7 @@ Local web app for a Dutch (or English) CV, built on the shared design in `web-ap
 
 ## Run
 
-`Start CV.cmd` (or `node server.mjs`), then open http://localhost:8771. Data: `data/cv.json`, with a daily copy in `data/backups`.
+Served by the Personal suite: `Start CV.cmd` (starts it), then open http://localhost:8780/resume/. Data: `data/cv.json`, with a daily copy in `data/backups`.
 
 ## Test
 
