@@ -2,7 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as M from '../js/model.mjs';
 import { startCV } from '../js/seed.mjs';
-import { renderCV } from '../js/render.mjs';
+import { renderCV as cvView } from '../js/render.mjs';
+
+// a lit template as markup text (strings with the values in between), enough to check what it would draw
+const flat = (v) => Array.isArray(v) ? v.map(flat).join('') : v && v.strings ? v.strings.reduce((s, x, i) => s + x + (i < v.values.length ? flat(v.values[i]) : ''), '') : String(v ?? '');
+const renderCV = (cv, o) => flat(cvView(cv, o));
 
 const alle = (ind) => [...ind.rijen.flatMap((r) => r.kolommen.flatMap((k) => k.blokken)), ...ind.verborgen].sort();
 
