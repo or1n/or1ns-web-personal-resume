@@ -9,6 +9,7 @@ import { renderCV, fotoView } from './render.mjs';
 import { load, save } from './store.mjs';
 import { startCV } from './seed.mjs';
 
+/** @param {string} s @param {ParentNode} [r] @returns {any} */
 const $ = (s, r = document) => r.querySelector(s);
 const panel = $('#panel'), sheet = $('#sheet');
 let state = { cvs: [], active: null };
@@ -128,7 +129,7 @@ function fotoBijwerken() {
 // drag in the frame: moving right shows more of the left side, like moving the photo itself
 let pan = null;
 panel.addEventListener('pointerdown', (e) => {
-  const k = e.target.closest('.cvb-kader'); if (!k) return;
+  const k = /** @type {any} */ (e.target).closest('.cvb-kader'); if (!k) return;
   const p = cv().inhoud.persoon;
   pan = { x: e.clientX, y: e.clientY, fx: p.fotoX, fy: p.fotoY, w: k.clientWidth, h: k.clientHeight };
   k.setPointerCapture(e.pointerId); e.preventDefault();
@@ -142,7 +143,7 @@ panel.addEventListener('pointermove', (e) => {
 });
 panel.addEventListener('pointerup', () => { pan = null; });
 panel.addEventListener('wheel', (e) => {
-  if (!e.target.closest('.cvb-kader')) return;
+  if (!/** @type {any} */ (e.target).closest('.cvb-kader')) return;
   e.preventDefault();
   const p = cv().inhoud.persoon;
   p.fotoZoom = Math.round(Math.min(4, Math.max(1, p.fotoZoom - Math.sign(e.deltaY) * 0.1)) * 100) / 100;
@@ -265,20 +266,20 @@ panel.addEventListener('input', (e) => {
 });
 // reorder of items happens on blur of the date fields, so the list does not jump while typing
 panel.addEventListener('change', (e) => {
-  if (e.target.dataset.lijst === 'items' && ['van', 'tot'].includes(e.target.dataset.f)) drawPanel();
+  if (/** @type {any} */ (e.target).dataset.lijst === 'items' && ['van', 'tot'].includes(/** @type {any} */ (e.target).dataset.f)) drawPanel();
 });
 
 panel.addEventListener('change', async (e) => {
-  if (e.target.id === 'foto' && e.target.files[0]) {
-    const f = e.target.files[0];
+  if (/** @type {any} */ (e.target).id === 'foto' && /** @type {any} */ (e.target).files[0]) {
+    const f = /** @type {any} */ (e.target).files[0];
     if (f.size > 1_500_000) return toast('Foto is groter dan 1,5 MB. Kies een kleinere.', { tone: 'warn' });
     Object.assign(cv().inhoud.persoon, { foto: await fileToDataUrl(f) }, M.FOTO_UITSNEDE);
     changed(true);
     toast('Sleep in het kader om te kiezen welk deel van de foto te zien is; scroll of de schuif om in te zoomen.', { tone: 'info' });
   }
-  if (e.target.id === 'import' && e.target.files[0]) {
+  if (/** @type {any} */ (e.target).id === 'import' && /** @type {any} */ (e.target).files[0]) {
     try {
-      const d = JSON.parse(await e.target.files[0].text());
+      const d = JSON.parse(await /** @type {any} */ (e.target).files[0].text());
       const list = (Array.isArray(d.cvs) ? d.cvs : [d]).map((x) => ({ ...M.herstelCV(x), id: M.uid('cv') }));
       state.cvs.push(...list); state.active = list[0].id;
       toast(`${list.length} CV geïmporteerd.`, { tone: 'success' });
@@ -289,7 +290,7 @@ panel.addEventListener('change', async (e) => {
 
 const verschuif = (arr, id, stap) => { const i = arr.findIndex((x) => x.id === id), j = i + stap; if (i < 0 || j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
 panel.addEventListener('click', async (e) => {
-  const b = e.target.closest('[data-op]'); if (!b) return;
+  const b = /** @type {any} */ (e.target).closest('[data-op]'); if (!b) return;
   const c = cv(), op = b.dataset.op, l = b.dataset.lijst, ind = c.indeling;
   const set = (n) => { c.indeling = n; changed(true); };
   switch (op) {
@@ -332,7 +333,7 @@ function download(name, text, type) {
 let dragging = null;
 const zone = (el) => el.closest('[data-kolom]');
 document.addEventListener('dragstart', (e) => {
-  const b = e.target.closest?.('[data-blok]'); if (!b || $('#ats-view').checked) return;
+  const b = /** @type {any} */ (e.target).closest?.('[data-blok]'); if (!b || $('#ats-view').checked) return;
   dragging = b.dataset.blok; b.classList.add('is-dragging');
   e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragging);
 });
@@ -369,7 +370,7 @@ $('#btn-tekst').addEventListener('click', async () => {
       <button class="btn btn--ghost btn--sm" type="button" id="txt-dl">Download .txt</button>` });
   if (ok) { try { await navigator.clipboard.writeText(txt); toast('Gekopieerd.', { tone: 'success' }); } catch { toast('Kopiëren lukt niet in deze browser.', { tone: 'warn' }); } }
 });
-document.addEventListener('click', (e) => { if (e.target.id === 'txt-dl') download(`${cv().inhoud.persoon.naam || 'cv'}.txt`, M.platteTekst(cv()), 'text/plain'); });
+document.addEventListener('click', (e) => { if (/** @type {any} */ (e.target).id === 'txt-dl') download(`${cv().inhoud.persoon.naam || 'cv'}.txt`, M.platteTekst(cv()), 'text/plain'); });
 
 // ---------- start ----------
 initFeedback();
