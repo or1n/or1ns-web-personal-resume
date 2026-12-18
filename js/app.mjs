@@ -60,6 +60,7 @@ const tools = (lijst, id) => html`<span class="cvb-row__tools">
   <button class="icon-btn" type="button" data-op="op" data-lijst=${lijst} data-id=${id} aria-label="Omhoog">↑</button>
   <button class="icon-btn" type="button" data-op="neer" data-lijst=${lijst} data-id=${id} aria-label="Omlaag">↓</button>
   <button class="icon-btn" type="button" data-op="weg" data-lijst=${lijst} data-id=${id} aria-label="Verwijderen">✕</button></span>`;
+/** @param {unknown} titel @param {unknown} body @param {unknown} [add] */
 const sec = (titel, body, add = '') => html`<section class="cvb-sec"><div class="cvb-sec__head"><h2>${titel}</h2>${add}</div>${body}</section>`;
 const addBtn = (lijst, label = '+ Toevoegen', soort) => html`<button class="btn btn--ghost btn--sm" type="button" data-op="nieuw" data-lijst=${lijst} data-soort=${soort ?? nothing}>${label}</button>`;
 const opties = (lijst, cur) => lijst.map(([v, t]) => html`<option value=${v} ?selected=${String(cur) === String(v)}>${t}</option>`);
