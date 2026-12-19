@@ -1,7 +1,7 @@
 // Draws the CV as plain, semantic HTML: real text, one h1, h2 per section, lists for items. No tables, text boxes or
 // text in images, so the PDF keeps a clean text layer in reading order (top to bottom, left column before right).
 // (the relative path reaches /shared both in the browser and under node:test)
-import { html } from '../../../shared/js/view.mjs';
+import { html, sty } from '../../../shared/js/view.mjs';
 import { BLOKKEN, KOPPEN, FONTS, vanSoort, periode, levenslijn, nieuwsteEerst, datumTekst, diplomaTekst } from './model.mjs';
 
 const regels = (p) => p.split('\n').map((r, k) => (k ? html`<br>${r}` : r));
@@ -39,10 +39,10 @@ function horizontaal(cv) {
   const t = KOPPEN[cv.taal];
   const banen = Object.entries(l.banen).filter(([, n]) => n);
   return html`<div class="cv-lijn">
-    ${banen.map(([soort, n]) => html`<div class="cv-lijn__soort" style=${`--banen:${n}`}><p class="cv-lijn__label">${t[soort]}</p><div class="cv-lijn__vak">
-      ${nieuwsteEerst(l.items.filter((i) => i.soort === soort)).map((i) => html`<p class=${`cv-lijn__balk cv-lijn__balk--${soort}`} style=${`left:${pct(i.a)}%;width:${Math.max(1.5, pct(i.b) - pct(i.a))}%;top:calc(${i.baan} * var(--baan))`} title=${periode(i, cv.taal)}><span>${i.titel}</span></p>`)}
+    ${banen.map(([soort, n]) => html`<div class="cv-lijn__soort" ${sty(`--banen:${n}`)}><p class="cv-lijn__label">${t[soort]}</p><div class="cv-lijn__vak">
+      ${nieuwsteEerst(l.items.filter((i) => i.soort === soort)).map((i) => html`<p class=${`cv-lijn__balk cv-lijn__balk--${soort}`} ${sty(`left:${pct(i.a)}%;width:${Math.max(1.5, pct(i.b) - pct(i.a))}%;top:calc(${i.baan} * var(--baan))`)} title=${periode(i, cv.taal)}><span>${i.titel}</span></p>`)}
     </div></div>`)}
-    <div class="cv-lijn__jaren" aria-hidden="true">${l.jaren.filter((j, k) => k % Math.ceil(l.jaren.length / 12) === 0).map((j) => html`<span style=${`left:${pct(j)}%`}>${j}</span>`)}</div>
+    <div class="cv-lijn__jaren" aria-hidden="true">${l.jaren.filter((j, k) => k % Math.ceil(l.jaren.length / 12) === 0).map((j) => html`<span ${sty(`left:${pct(j)}%`)}>${j}</span>`)}</div>
   </div>`;
 }
 
@@ -50,8 +50,8 @@ function horizontaal(cv) {
 export function fotoHoogteBreedte(s) { return `width:${s.fotoBreedte}mm;height:${s.fotoHoogte}mm`; }
 export function fotoView(p, s, cls, alt = '', maat = fotoHoogteBreedte(s)) {
   const pos = `${p.fotoX ?? 50}% ${p.fotoY ?? 50}%`;
-  return html`<div class=${`${cls} ${cls}--${s.fotoVorm || 'rond'}`} style=${maat}><img src=${p.foto} alt=${alt} draggable="false"
-    style=${`object-position:${pos};transform-origin:${pos};transform:scale(${p.fotoZoom ?? 1})`}></div>`;
+  return html`<div class=${`${cls} ${cls}--${s.fotoVorm || 'rond'}`} ${sty(maat)}><img src=${p.foto} alt=${alt} draggable="false"
+    ${sty(`object-position:${pos};transform-origin:${pos};transform:scale(${p.fotoZoom ?? 1})`)}></div>`;
 }
 
 function blokView(cv, id) {
@@ -113,9 +113,9 @@ export function renderCV(cv, { ats = false } = {}) {
         const zij = s.zijvlak && r.kolommen.length > 1 && j === 0 && k.breedte < Math.max(...r.kolommen.map((x) => x.breedte));
         return html`<div class=${`cv-kol${zij ? ' cv-kol--zij' : ''}`} data-kolom=${k.id}>${k.blokken.map((b) => html`<div class="cv-sleep" data-blok=${b}>${blokView(cv, b)}</div>`)}</div>`;
       });
-      return html`<div class="cv-rij" style=${`grid-template-columns:${r.kolommen.map((k) => `minmax(0,${k.breedte}fr)`).join(' ')}`}>${kols}</div>`;
+      return html`<div class="cv-rij" ${sty(`grid-template-columns:${r.kolommen.map((k) => `minmax(0,${k.breedte}fr)`).join(' ')}`)}>${kols}</div>`;
     });
-  return html`<article class=${`cv cv--${ind.oriëntatie}${s.hoofdletterKoppen ? ' cv--caps' : ''}${ats ? ' cv--ats' : ''}`} lang=${cv.taal} style=${vars}>${rijen}</article>`;
+  return html`<article class=${`cv cv--${ind.oriëntatie}${s.hoofdletterKoppen ? ' cv--caps' : ''}${ats ? ' cv--ats' : ''}`} lang=${cv.taal} ${sty(vars)}>${rijen}</article>`;
 }
 
 export { datumTekst };

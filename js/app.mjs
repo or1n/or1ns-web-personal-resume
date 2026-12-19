@@ -1,6 +1,7 @@
 // CV builder page: editor panel (Inhoud, Indeling, Stijl, Versies) and a live A4 preview where blocks can be dragged.
 import { initTheme, initTabs } from '/shared/js/ui.mjs';
-import { html, nothing, fresh } from '/shared/js/view.mjs';
+import { html, nothing, fresh, sty } from '/shared/js/view.mjs';
+import { adoptCss } from '/shared/js/css-sheet.mjs';
 import { ask } from '/shared/js/dialog.mjs';
 import { toast, initFeedback } from '/shared/js/feedback.mjs';
 import { fileToDataUrl } from '/shared/js/image.mjs';
@@ -36,7 +37,7 @@ function preview() {
   const c = cv(), ats = $('#ats-view').checked;
   fresh(renderCV(c, { ats }), sheet);
   sheet.classList.toggle('is-landscape', c.indeling.oriëntatie === 'liggend');
-  $('#page-rule').textContent = `@page { size: A4 ${c.indeling.oriëntatie === 'liggend' ? 'landscape' : 'portrait'}; margin: 0; }`;
+  adoptCss(`@page { size: A4 ${c.indeling.oriëntatie === 'liggend' ? 'landscape' : 'portrait'}; margin: 0; }`, document, window, 'page-rule');
   $('#cv-naam-sub').textContent = c.naam;
   document.title = `${c.inhoud.persoon.naam || 'CV'} · Resume Builder`;
   requestAnimationFrame(() => {
@@ -112,7 +113,7 @@ function fotoEditor(c) {
   const schuif = (k, l, min, max, step) => field(l, html`<input type="range" data-foto=${k} min=${min} max=${max} step=${step} .value=${String(p[k])}>`);
   return html`<div class="cvb-fotobox">
     ${fotoView(p, s, 'cvb-kader', '', kaderMaat(s))}
-    <p class="cvb-note" style="text-align:center">Sleep in het kader om te kiezen welk deel te zien is.</p>
+    <p class="cvb-note" ${sty("text-align:center")}>Sleep in het kader om te kiezen welk deel te zien is.</p>
     <div class="grid-3">${num('fotoBreedte', 'Breedte', 10, 80)}${num('fotoHoogte', 'Hoogte', 10, 100)}
       ${field('Vorm', html`<select class="select" data-s="fotoVorm">${opties([['rond', 'Rond'], ['afgerond', 'Afgeronde hoeken'], ['recht', 'Recht']], s.fotoVorm)}</select>`)}</div>
     ${schuif('fotoZoom', 'Inzoomen', 1, 4, 0.05)}
@@ -169,7 +170,7 @@ function indelingView(c) {
         <button class="icon-btn" type="button" data-op="rij-neer" data-rij=${r.id} aria-label="Rij omlaag">↓</button>
         <button class="icon-btn" type="button" data-op="rij-weg" data-rij=${r.id} aria-label="Rij verwijderen" ?disabled=${ind.rijen.length < 2}>✕</button></span></div>
       <div class="cvb-mapcols">${r.kolommen.map((k) => html`
-        <div class="cvb-mapcol" data-kolom=${k.id} style=${`flex:${k.breedte}`}>
+        <div class="cvb-mapcol" data-kolom=${k.id} ${sty(`flex:${k.breedte}`)}>
           <div class="cvb-mapcol__tools"><span title="Breedte">↔</span><input class="input" type="number" min="0.5" max="5" step="0.1" .value=${String(k.breedte)} data-breedte=${k.id} aria-label="Kolombreedte">
             <button class="icon-btn" type="button" data-op="kol-links" data-kol=${k.id} aria-label="Naar links">←</button>
             <button class="icon-btn" type="button" data-op="kol-rechts" data-kol=${k.id} aria-label="Naar rechts">→</button>
@@ -245,7 +246,7 @@ panel.addEventListener('input', (e) => {
   }
   if (el.dataset.foto) { c.inhoud.persoon[el.dataset.foto] = Number(el.value); return fotoBijwerken(); }
   if (el.dataset.s) {
-    if (el.dataset.s.startsWith('foto') && view === 'inhoud') queueMicrotask(() => { const k = panel.querySelector('.cvb-kader'); if (k) { k.setAttribute('style', kaderMaat(c.stijl)); k.className = `cvb-kader cvb-kader--${c.stijl.fotoVorm}`; } });
+    if (el.dataset.s.startsWith('foto') && view === 'inhoud') queueMicrotask(() => { const k = panel.querySelector('.cvb-kader'); if (k) { k.style.cssText = kaderMaat(c.stijl); k.className = `cvb-kader cvb-kader--${c.stijl.fotoVorm}`; } });
     const s = c.stijl, k = el.dataset.s;
     if (el.type === 'checkbox') s[k] = el.checked;
     else if (el.type === 'number' || k === 'kopDikte') { const v = Number(el.value); if (!Number.isFinite(v) || el.value === '') return; s[k] = v; }
@@ -366,7 +367,7 @@ $('#ats-view').addEventListener('change', preview);
 $('#btn-tekst').addEventListener('click', async () => {
   const txt = M.platteTekst(cv());
   const ok = await ask({ title: 'Tekstversie', wide: true, ok: 'Kopiëren', cancel: 'Sluiten', note: 'Zo leest een ATS of AI je CV in. Klopt de volgorde en staat alles erin?',
-    html: html`<pre style="white-space:pre-wrap;max-height:55vh;overflow:auto;font-size:13px">${txt}</pre>
+    html: html`<pre ${sty("white-space:pre-wrap;max-height:55vh;overflow:auto;font-size:13px")}>${txt}</pre>
       <button class="btn btn--ghost btn--sm" type="button" id="txt-dl">Download .txt</button>` });
   if (ok) { try { await navigator.clipboard.writeText(txt); toast('Gekopieerd.', { tone: 'success' }); } catch { toast('Kopiëren lukt niet in deze browser.', { tone: 'warn' }); } }
 });
