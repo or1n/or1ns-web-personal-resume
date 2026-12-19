@@ -21,29 +21,11 @@
 
 ![How Resume Builder works](docs/diagrams/how-it-works.svg)
 
-### Screenshots
+![Resume Builder with the example profile](docs/screenshots/00-app.png)
+
+All screenshots use the built-in example profile "jane-doe": a made-up person, address and employers, with the layout of a real CV.
 
 **Stack.** Front end: plain ES modules drawn with lit-html (Trusted Types and a strict CSP), flat non-pixel theme. Back end: the Personal suite server (Node 26, `node:http`) on port 8780, saving to local JSON files. The A4 layout and the ATS-readable text export are built in the browser.
-
-#### A4 preview
-
-The CV as it prints on A4 (dummy data).
-
-<img src="docs/screenshots/01-preview.png" width="861" alt="A4 preview">
-
-#### Content editor
-
-The editor for sections, with the preview beside it.
-
-<img src="docs/screenshots/02-content.png" width="434" alt="Content editor">
-
-#### Light theme
-
-The same page in the light theme.
-
-<img src="docs/screenshots/99-light.png" width="861" alt="Light theme">
-
-Dark theme, transparent PNG, one isolated element, rounded corners, tight crop; one light-theme shot per repo.
 
 <!-- showcase:end -->
 
@@ -58,25 +40,36 @@ Local web app for a Dutch (or English) CV: blocks you move around, A4 portrait o
 
 ## Features
 
-### Content
-- Name, introduction, optional photo and personal details, each with a show toggle.
-- Languages, skill groups and strengths.
-- Work, education, courses and personal items with dates.
+### A4 preview
+The CV as it prints: A4 portrait or landscape, with the same layout as the editor.
 
-### Layout and style
-- Rows with up to 4 columns, with adjustable column widths.
-- Drag blocks in the map or in the preview, or drop one on "Niet getoond" to hide it.
-- A4 portrait or landscape.
-- Colours, fonts, sizes, margins, side panel and timeline style.
+<img src="docs/screenshots/f1-preview.png" width="635" alt="A4 preview">
+
+### Content
+Name, introduction, optional photo and personal details (each with a show toggle), languages, skill groups, strengths, and work, education, courses and personal items with dates.
+
+<img src="docs/screenshots/f2-content.png" width="434" alt="Content editor">
+
+### Layout
+Rows with up to 4 columns and adjustable column widths. Drag blocks in the map or in the preview, or drop one on "Niet getoond" to hide it.
+
+<img src="docs/screenshots/f3-layout.png" width="460" alt="Layout map">
+
+### Style
+Colours, fonts, sizes, heading weight, margins, side panel and timeline style.
+
+<img src="docs/screenshots/f4-style.png" width="460" alt="Style settings">
 
 ### Versions
-- Several CVs, for example one per vacancy.
-- Duplicate, rename and delete.
-- JSON export and import.
+Several CVs, for example one per vacancy: duplicate, rename, delete, JSON export and import.
+
+<img src="docs/screenshots/f5-versions.png" width="460" alt="Versions">
+
+### Profiles
+Each profile has its own set of CVs. "main" is your own data; the profile picker in the top bar switches (`?profile=<name>`) and "+ Profile" makes a new one. The example profile "jane-doe" is created on first start so there is always something to look at.
 
 ### Export
-- PDF through the print dialog, with page size and margins set from the layout.
-- Plain text version and an ATS view in reading order.
+PDF through the print dialog (page size and margins set from the layout), a plain text version, and an ATS view in reading order.
 
 ## How it works and how it is coded
 - **The model repairs itself.** `js/model.mjs` holds the CV schema and `herstelCV`, which the server runs on every write, so an imported or old file is cleaned to the current shape instead of rejected.
