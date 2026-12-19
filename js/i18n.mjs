@@ -10,6 +10,7 @@ const words = {
   'Weghalen': 'Remove', 'Sleep in het kader om te kiezen welk deel te zien is.': 'Drag inside the frame to choose which part shows.',
   'Breedte (mm)': 'Width (mm)', 'Hoogte (mm)': 'Height (mm)', 'Vorm': 'Shape', 'Rond': 'Round', 'Afgeronde hoeken': 'Rounded corners', 'Recht': 'Square',
   'Inzoomen': 'Zoom', 'Links – rechts': 'Left – right', 'Boven – onder': 'Top – bottom', 'Uitsnede herstellen': 'Reset crop', 'Personalia': 'Personal details',
+  'Profiel': 'Profile', '+ Profiel': '+ Profile', 'Nieuw profiel': 'New profile', 'Maak profiel': 'Make profile',
   '+ Toevoegen': '+ Add', 'Vinkje = tonen op het CV. Geboortedatum, geslacht en foto zijn in Nederland niet verplicht.': 'Ticked = shown on the CV. Date of birth, gender and photo are not required in the Netherlands.',
   'Label': 'Label', 'Waarde': 'Value', 'Tonen': 'Show', 'Omhoog': 'Up', 'Omlaag': 'Down', 'Verwijderen': 'Delete', 'Talen': 'Languages', 'Taal': 'Language',
   'niveau (optioneel)': 'level (optional)', 'Niveau': 'Level', 'Vaardigheden': 'Skills',

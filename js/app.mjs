@@ -6,7 +6,7 @@ import { toast, initFeedback } from '/shared/js/feedback.mjs';
 import { fileToDataUrl } from '/shared/js/image.mjs';
 import * as M from './model.mjs';
 import { renderCV, fotoView } from './render.mjs';
-import { load, save } from './store.mjs';
+import { load, save, profile, profiles, createProfile } from './store.mjs';
 import { startCV } from './seed.mjs';
 
 /** @param {string} s @param {ParentNode} [r] @returns {any} */
@@ -372,6 +372,20 @@ $('#btn-tekst').addEventListener('click', async () => {
 });
 document.addEventListener('click', (e) => { if (/** @type {any} */ (e.target).id === 'txt-dl') download(`${cv().inhoud.persoon.naam || 'cv'}.txt`, M.platteTekst(cv()), 'text/plain'); });
 
+// ---------- profiles: one set of CVs per profile (data/cv.json is "main"; the rest sit in data/profiles/<name>/) ----------
+const goProfile = (name) => { const u = new URL(location.href); if (name === 'main') u.searchParams.delete('profile'); else u.searchParams.set('profile', name); location.href = u.href; };
+async function drawProfiles() {
+  const pick = /** @type {HTMLSelectElement} */ ($('#profile-pick'));
+  try { const names = await profiles(); fresh(html`${names.map((n) => html`<option value=${n} ?selected=${n === profile}>${n === 'main' ? 'main' : n}</option>`)}`, pick); } catch { /* the picker stays empty */ }
+  pick.addEventListener('change', () => goProfile(pick.value));
+}
+$('#profile-new').addEventListener('click', async () => {
+  const name = await ask({ title: 'Nieuw profiel', text: 'Een profiel heeft zijn eigen CV\'s. Kies een naam met letters en cijfers.', input: { label: 'Naam', value: '', placeholder: 'bijvoorbeeld jane-doe' }, ok: 'Maak profiel', cancel: 'Annuleren' });
+  if (!name) return;
+  const [made, why] = await createProfile(String(name));
+  if (made) goProfile(made); else toast(why, { tone: 'warn' });
+});
+
 // ---------- start ----------
 initFeedback();
 initTheme({ key: 'cv-theme' });   // the theme button is the shared header's
@@ -382,7 +396,7 @@ try {
   state.active = d.active;
   if (!state.cvs.length) { const s = startCV(); state.cvs = [s]; state.active = s.id; persist(); }
   if (!state.cvs.some((c) => c.id === state.active)) state.active = state.cvs[0].id;
-  drawPanel(); preview();
+  drawPanel(); preview(); drawProfiles();
 } catch (err) {
   fresh(html`<p>Kan de gegevens niet laden: ${err.message}. Start de app met "Start CV.cmd".</p>`, panel);
 }

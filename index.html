@@ -7,9 +7,9 @@
 <meta name="color-scheme" content="light dark">
 <title>Resume Builder</title>
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/shared/design/ui-personal.css?v=0.0.16">
-<link rel="stylesheet" href="css/fonts.css?v=0.0.16">
-<link rel="stylesheet" href="css/app.css?v=0.0.16">
+<link rel="stylesheet" href="/shared/design/ui-personal.css?v=0.0.17">
+<link rel="stylesheet" href="css/fonts.css?v=0.0.17">
+<link rel="stylesheet" href="css/app.css?v=0.0.17">
 <style id="page-rule"></style>
 </head>
 <body>
@@ -26,6 +26,8 @@
     <button class="tab" role="tab" data-view="versies" data-icon="⧉" aria-selected="false" tabindex="-1">Versies</button>
   </nav>
   <div class="topbar__actions">
+    <label class="profile-pick" title="Profiel"><span class="muted small hide-sm">Profiel</span> <select id="profile-pick" class="select" aria-label="Profiel"></select></label>
+    <button id="profile-new" class="btn btn--ghost btn--sm" type="button" title="Nieuw profiel">+ Profiel</button>
     <span id="save-status" class="muted small hide-sm" aria-live="polite"></span>
     <button id="btn-tekst" class="btn btn--ghost btn--sm" type="button" title="Zo leest een ATS, AI of schermlezer je CV: platte tekst in leesvolgorde">Tekstversie</button>
     <button id="btn-pdf" class="btn btn--primary" type="button" title="Ctrl+P · kies Opslaan als PDF, marges Geen, kop- en voetteksten uit">Exporteer PDF</button>
@@ -45,8 +47,8 @@
 </main>
 </div>
 <script type="application/ld+json" id="ld"></script>
-<script type="module" src="js/app.mjs?v=0.0.16"></script>
-<script type="module" src="js/i18n.mjs?v=0.0.16"></script>
+<script type="module" src="js/app.mjs?v=0.0.17"></script>
+<script type="module" src="js/i18n.mjs?v=0.0.17"></script>
 <script type="module" src="/shared/js/suite-bar.mjs?app=resume&header=x-cv-app"></script>
 </body>
 </html>
