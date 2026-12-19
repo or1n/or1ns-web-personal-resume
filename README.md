@@ -56,6 +56,28 @@ Local web app for a Dutch (or English) CV: blocks you move around, A4 portrait o
 - **Exporteer PDF**: the browser's print dialog, page size and margins set from the layout. Choose "Save as PDF", headers and footers off.
 - **Tekstversie** and **ATS-weergave**: the CV as plain text or one column in reading order; the page also carries schema.org JSON-LD (`#ld` in `index.html`).
 
+## Features
+
+### Content
+- Name, introduction, optional photo and personal details, each with a show toggle.
+- Languages, skill groups and strengths.
+- Work, education, courses and personal items with dates.
+
+### Layout and style
+- Rows with up to 4 columns, with adjustable column widths.
+- Drag blocks in the map or in the preview, or drop one on "Niet getoond" to hide it.
+- A4 portrait or landscape.
+- Colours, fonts, sizes, margins, side panel and timeline style.
+
+### Versions
+- Several CVs, for example one per vacancy.
+- Duplicate, rename and delete.
+- JSON export and import.
+
+### Export
+- PDF through the print dialog, with page size and margins set from the layout.
+- Plain text version and an ATS view in reading order.
+
 ## How it works and how it is coded
 - **The model repairs itself.** `js/model.mjs` holds the CV schema and `herstelCV`, which the server runs on every write, so an imported or old file is cleaned to the current shape instead of rejected.
 - **Print-first rendering.** The preview and the PDF come from the same lit-html render; print CSS and the layout's page size do the export, no PDF library.
