@@ -23,18 +23,18 @@
 
 ### Screenshots
 
-| Screenshot (planned) | File | What it shows |
+| Screenshot | File | What it shows |
 | --- | --- | --- |
-| 01-hero | `docs/screenshots/01-hero.png` | Editor and A4 preview (dummy data) |
-| 02-layout | `docs/screenshots/02-layout.png` | Layout map (dummy data) |
+| 01-preview | `docs/screenshots/01-preview.png` | A4 preview |
+| 02-content | `docs/screenshots/02-content.png` | Content editor |
 | 99-light | `docs/screenshots/99-light.png` | Light theme |
 
 Dark theme, transparent PNG, one isolated element, rounded corners, tight crop; one light-theme shot per repo.
-<!-- screenshot slot: uncomment when the files exist
-![01-hero.png](docs/screenshots/01-hero.png)
-![02-layout.png](docs/screenshots/02-layout.png)
+
+![01-preview.png](docs/screenshots/01-preview.png)
+![02-content.png](docs/screenshots/02-content.png)
 ![99-light.png](docs/screenshots/99-light.png)
--->
+
 
 <!-- showcase:end -->
 
