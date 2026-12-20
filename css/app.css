@@ -196,3 +196,4 @@
   .cvb-sheet [data-blok] { outline: none !important; box-shadow: none !important; }
   .cv, .cv * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+.brand__title { margin: 0; font-size: var(--text-lg); font-weight: 600; letter-spacing: 0.02em; line-height: 1.2; }
