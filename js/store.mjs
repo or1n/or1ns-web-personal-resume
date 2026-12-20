@@ -2,8 +2,8 @@
 // if another tab saved in between, the server answers 409 and the page reloads instead of overwriting.
 const HEADERS = { 'content-type': 'application/json', 'x-cv-app': '1' };
 let saved = null;
-/** The profile this page works on: ?profile=<name> in the address, "main" when there is none. */
-export const profile = new URLSearchParams(location.search).get('profile') || 'main';
+/** The profile this page works on: ?profile=<name> in the address, the server's default when there is none ("main" if you have data, else the example profile jane-doe). */
+export const profile = new URLSearchParams(location.search).get('profile') || await fetch('/api/profiles').then((r) => r.json()).then((j) => j.default || 'main').catch(() => 'main');
 const q = '?profile=' + encodeURIComponent(profile);
 
 export async function profiles() {

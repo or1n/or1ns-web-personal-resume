@@ -87,3 +87,7 @@ PDF through the print dialog (page size and margins set from the layout), a plai
 
 ## Security
 Shared guard first, writes need the `x-cv-app` header and a local Origin; static files come from a fixed allow-list.
+
+## Your data and the example profile
+A fresh clone needs no real data: the app opens the shipped example profile **jane-doe** (a made-up person with a full example CV). Your own data is saved outside this repository, in the Personal user data folder on your computer, and is never committed (`data/` is git-ignored; `tests/profile-guard.test.mjs` fails if a tracked file looks like saved profile data).
+

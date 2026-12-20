@@ -150,7 +150,7 @@ $('#btn-tekst').addEventListener('click', async () => {
 document.addEventListener('click', (e) => { if (/** @type {any} */ (e.target).id === 'txt-dl') download(`${cv().inhoud.persoon.naam || 'cv'}.txt`, M.platteTekst(cv()), 'text/plain'); });
 
 // ---------- profiles: one set of CVs per profile (data/cv.json is "main"; the rest sit in data/profiles/<name>/) ----------
-const goProfile = (name) => { const u = new URL(location.href); if (name === 'main') u.searchParams.delete('profile'); else u.searchParams.set('profile', name); location.href = u.href; };
+const goProfile = (name) => { const u = new URL(location.href); u.searchParams.set('profile', name); location.href = u.href; };
 async function drawProfiles() {
   const pick = /** @type {HTMLSelectElement} */ ($('#profile-pick'));
   try { const names = await profiles(); fresh(html`${names.map((n) => html`<option value=${n} ?selected=${n === profile}>${n === 'main' ? 'main' : n}</option>`)}`, pick); } catch { /* the picker stays empty */ }
