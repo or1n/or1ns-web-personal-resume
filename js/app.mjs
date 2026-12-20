@@ -1,6 +1,7 @@
 // CV builder page: editor panel (Inhoud, Indeling, Stijl, Versies) and a live A4 preview where blocks can be dragged.
 import { initTheme, initTabs } from '/shared/js/ui.mjs';
 import { html, nothing, fresh, sty } from '/shared/js/view.mjs';
+import { startLoad } from '/shared/js/loader.mjs';
 import { adoptCss } from '/shared/js/css-sheet.mjs';
 import { ask } from '/shared/js/dialog.mjs';
 import { toast, initFeedback } from '/shared/js/feedback.mjs';
@@ -391,13 +392,15 @@ $('#profile-new').addEventListener('click', async () => {
 initFeedback();
 initTheme({ key: 'cv-theme' });   // the theme button is the shared header's
 initTabs($('#tabs'), (v) => { view = v; drawPanel(); });
+const loadUi = startLoad({ label: 'CV builder' }); loadUi.step('Reading your saved CVs', 0, 1, 'Server: reading your saved data');
 try {
-  const d = await load();
+  const d = await load(); loadUi.done();
   state.cvs = d.cvs.map(M.herstelCV);
   state.active = d.active;
   if (!state.cvs.length) { const s = startCV(); state.cvs = [s]; state.active = s.id; persist(); }
   if (!state.cvs.some((c) => c.id === state.active)) state.active = state.cvs[0].id;
   drawPanel(); preview(); drawProfiles();
 } catch (err) {
+  loadUi.fail(err);
   fresh(html`<p>Kan de gegevens niet laden: ${err.message}. Start de app met "Start CV.cmd".</p>`, panel);
 }
