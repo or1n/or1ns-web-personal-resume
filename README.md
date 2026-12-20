@@ -27,6 +27,8 @@ All screenshots use the built-in example profile "jane-doe": a made-up person, a
 
 **Stack.** Front end: plain ES modules drawn with lit-html (Trusted Types and a strict CSP), flat non-pixel theme. Back end: the Personal suite server (Node 26, `node:http`) on port 8780, saving to local JSON files. The A4 layout and the ATS-readable text export are built in the browser.
 
+**Coding methods.** Plain ES modules with lit-html under Trusted Types, print-to-PDF layout from the same data, one versioned JSON file per profile.
+
 <!-- showcase:end -->
 
 Local web app for a Dutch (or English) CV: blocks you move around, A4 portrait or landscape, ATS-readable text and PDF.
