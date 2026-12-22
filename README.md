@@ -40,6 +40,14 @@ Local web app for a Dutch (or English) CV: blocks you move around, A4 portrait o
 - **Exporteer PDF**: the browser's print dialog, page size and margins set from the layout. Choose "Save as PDF", headers and footers off.
 - **Tekstversie** and **ATS-weergave**: the CV as plain text or one column in reading order; the page also carries schema.org JSON-LD (`#ld` in `index.html`).
 
+## Screenshots
+
+Dark theme, menu on the left, 1440 x 900. Demo profile jane-doe only; example email addresses are covered with black boxes.
+
+Resume Builder: content and preview of the demo profile jane-doe (an invented CV; the example email address is boxed).
+
+<img src="docs/screenshots/resume.png" width="900" alt="Resume Builder">
+
 ## Features
 
 ### A4 preview
