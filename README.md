@@ -48,6 +48,12 @@ Resume Builder: content and preview of the demo profile jane-doe (an invented CV
 
 <img src="docs/screenshots/resume.png" width="900" alt="Resume Builder">
 
+Wide screens: the same page at 1440 and 3840 wide.
+
+<img src="docs/screenshots/resume-1440.png" width="900" alt="Resume Builder at 1440 wide">
+
+<img src="docs/screenshots/resume-3840.png" width="900" alt="Resume Builder at 3840 wide">
+
 ## Features
 
 ### A4 preview
