@@ -10,6 +10,7 @@ import * as M from "./model.mjs";
 import { load, profile, profiles, createProfile } from "./store.mjs";
 import { startCV } from "./seed.mjs";
 import { $, NIEUW, changed, cv, drawPanel, fotoBijwerken, kaderMaat, panel, persist, preview, setView, sheet, state, view } from "./app-panel.mjs";
+import { t as tl } from "./i18n.mjs";
 
 /** @param {string} s @param {ParentNode} [r] @returns {any} */
 // ---------- panel events ----------
@@ -50,10 +51,10 @@ panel.addEventListener('change', (e) => {
 panel.addEventListener('change', async (e) => {
   if (/** @type {any} */ (e.target).id === 'foto' && /** @type {any} */ (e.target).files[0]) {
     const f = /** @type {any} */ (e.target).files[0];
-    if (f.size > 1_500_000) return toast('Foto is groter dan 1,5 MB. Kies een kleinere.', { tone: 'warn' });
+    if (f.size > 1_500_000) return toast(tl("thePhotoIsLargerThan"), { tone: 'warn' });
     Object.assign(cv().inhoud.persoon, { foto: await fileToDataUrl(f) }, M.FOTO_UITSNEDE);
     changed(true);
-    toast('Sleep in het kader om te kiezen welk deel van de foto te zien is; scroll of de schuif om in te zoomen.', { tone: 'info' });
+    toast(tl("dragInsideTheFrameTo2"), { tone: 'info' });
   }
   if (/** @type {any} */ (e.target).id === 'import' && /** @type {any} */ (e.target).files[0]) {
     try {
@@ -62,7 +63,7 @@ panel.addEventListener('change', async (e) => {
       state.cvs.push(...list); state.active = list[0].id;
       toast(`${list.length} CV geïmporteerd.`, { tone: 'success' });
       changed(true);
-    } catch { toast('Dit bestand is geen geldige CV-export.', { tone: 'error' }); }
+    } catch { toast(tl("thisFileIsNotA"), { tone: 'error' }); }
   }
 });
 
@@ -75,7 +76,7 @@ panel.addEventListener('click', async (e) => {
     case 'nieuw': c.inhoud[l].push({ id: M.uid('i'), ...NIEUW[l](b.dataset.soort) }); return changed(true);
     case 'weg': {
       const x = c.inhoud[l].find((y) => y.id === b.dataset.id);
-      if (l === 'items' && x?.titel && !(await ask({ title: 'Verwijderen?', text: x.titel, ok: 'Verwijderen', tone: 'danger' }))) return;
+      if (l === 'items' && x?.titel && !(await ask({ title: tl("delete2"), text: x.titel, ok: tl("delete"), tone: 'danger' }))) return;
       c.inhoud[l] = c.inhoud[l].filter((y) => y.id !== b.dataset.id); return changed(true);
     }
     case 'op': case 'neer': verschuif(c.inhoud[l], b.dataset.id, op === 'op' ? -1 : 1); return changed(true);
@@ -89,14 +90,14 @@ panel.addEventListener('click', async (e) => {
     case 'kolom+': return set(M.kolomToevoegen(ind, b.dataset.rij));
     case 'kol-weg': return set(M.kolomVerwijderen(ind, b.dataset.kol));
     case 'kol-links': case 'kol-rechts': return set(M.kolomVerschuiven(ind, b.dataset.kol, op === 'kol-links' ? -1 : 1));
-    case 'standaard': if (await ask({ title: 'Standaardindeling terugzetten?', text: 'Je inhoud blijft; alleen de plek van de blokken verandert.' })) set(M.standaardIndeling()); return;
+    case 'standaard': if (await ask({ title: tl("restoreTheDefaultLayout"), text: tl("yourContentStaysOnlyThe") })) set(M.standaardIndeling()); return;
     case 'kleuren': for (const k of ['accent', 'tekst', 'grijs', 'vlak']) c.stijl[k] = M.STIJL[k]; return changed(true);
     case 'kies': state.active = b.dataset.cvid; return changed(true);
-    case 'hernoem': { const n = await ask({ title: 'Naam van deze versie', input: { value: c.naam } }); if (n?.trim()) { c.naam = n.trim(); changed(true); } return; }
+    case 'hernoem': { const n = await ask({ title: tl("nameOfThisVersion"), input: { value: c.naam } }); if (n?.trim()) { c.naam = n.trim(); changed(true); } return; }
     case 'kopie': { const n = { ...structuredClone(c), id: M.uid('cv'), naam: `${c.naam} (kopie)` }; state.cvs.push(n); state.active = n.id; return changed(true); }
     case 'leeg': { const n = M.nieuwCV('Nieuw CV'); state.cvs.push(n); state.active = n.id; return changed(true); }
     case 'verwijder-cv':
-      if (!(await ask({ title: `"${c.naam}" verwijderen?`, text: 'Deze versie is daarna weg (de dagelijkse back-up in data/backups blijft).', ok: 'Verwijderen', tone: 'danger' }))) return;
+      if (!(await ask({ title: `"${c.naam}" verwijderen?`, text: tl("thisVersionIsThenGone"), ok: tl("delete"), tone: 'danger' }))) return;
       state.cvs = state.cvs.filter((x) => x.id !== c.id); state.active = state.cvs[0].id; return changed(true);
     case 'export': download(`${c.naam}.json`, JSON.stringify({ v: 1, cvs: [c] }, null, 2), 'application/json'); return;
   }
@@ -143,10 +144,10 @@ $('#btn-pdf').addEventListener('click', () => window.print());
 $('#ats-view').addEventListener('change', preview);
 $('#btn-tekst').addEventListener('click', async () => {
   const txt = M.platteTekst(cv());
-  const ok = await ask({ title: 'Tekstversie', wide: true, ok: 'Kopiëren', cancel: 'Sluiten', note: 'Zo leest een ATS of AI je CV in. Klopt de volgorde en staat alles erin?',
+  const ok = await ask({ title: tl("textVersion"), wide: true, ok: tl("copy"), cancel: tl("close"), note: tl("howAnAtsOrAi"),
     html: html`<pre ${sty("white-space:pre-wrap;max-height:55vh;overflow:auto;font-size:13px")}>${txt}</pre>
-      <button class="btn btn--ghost btn--sm" type="button" id="txt-dl">Download .txt</button>` });
-  if (ok) { try { await navigator.clipboard.writeText(txt); toast('Gekopieerd.', { tone: 'success' }); } catch { toast('Kopiëren lukt niet in deze browser.', { tone: 'warn' }); } }
+      <button class="btn btn--ghost btn--sm" type="button" id="txt-dl">${tl("downloadTxt")}</button>` });
+  if (ok) { try { await navigator.clipboard.writeText(txt); toast(tl("copied"), { tone: 'success' }); } catch { toast(tl("copyingDoesNotWorkIn"), { tone: 'warn' }); } }
 });
 document.addEventListener('click', (e) => { if (/** @type {any} */ (e.target).id === 'txt-dl') download(`${cv().inhoud.persoon.naam || 'cv'}.txt`, M.platteTekst(cv()), 'text/plain'); });
 
@@ -158,7 +159,7 @@ async function drawProfiles() {
   pick.addEventListener('change', () => goProfile(pick.value));
 }
 $('#profile-new').addEventListener('click', async () => {
-  const name = await ask({ title: 'Nieuw profiel', text: 'Een profiel heeft zijn eigen CV\'s. Kies een naam met letters en cijfers.', input: { label: 'Naam', value: '', placeholder: 'bijvoorbeeld jane-doe' }, ok: 'Maak profiel', cancel: 'Annuleren' });
+  const name = await ask({ title: tl("newProfile"), text: 'Een profiel heeft zijn eigen CV\'s. Kies een naam met letters en cijfers.', input: { label: tl("name"), value: '', placeholder: 'bijvoorbeeld jane-doe' }, ok: tl("makeProfile"), cancel: tl("cancel") });
   if (!name) return;
   const [made, why] = await createProfile(String(name));
   if (made) goProfile(made); else toast(why, { tone: 'warn' });
@@ -168,7 +169,7 @@ $('#profile-new').addEventListener('click', async () => {
 initFeedback();
 initTheme({ key: 'cv-theme' });   // the theme button is the shared header's
 initTabs($('#tabs'), (v) => { setView(v); drawPanel(); });
-const loadUi = startLoad({ label: 'CV builder' }); loadUi.step('Reading your saved CVs', 0, 1, 'Server: reading your saved data');
+const loadUi = startLoad({ label: tl("cvBuilder") }); loadUi.step('Reading your saved CVs', 0, 1, 'Server: reading your saved data');
 try {
   const d = await load(); loadUi.done();
   state.cvs = d.cvs.map(M.herstelCV);
@@ -179,5 +180,5 @@ try {
 } catch (err) {
   loadUi.fail(err);
   showPageError(err, { message: 'Kan de gegevens niet laden / Could not load your CVs' });
-  fresh(html`<p>Kan de gegevens niet laden: ${err.message}. Start de app met "Start CV.cmd".</p>`, panel);
+  fresh(html`<p>${tl("couldNotLoadTheData")} ${err.message}${tl("startTheAppWithStart")}</p>`, panel);
 }

@@ -1,0 +1,19 @@
+{
+ "app.mjs": {
+  "Een profiel heeft zijn eigen CV\\'s. Kies een naam met letters en cijfers.": 1,
+  "Kan de gegevens niet laden / Could not load your CVs": 1
+ },
+ "model.mjs": {
+  "Naam en introductie": 1,
+  "Personalia": 1,
+  "Talen": 1,
+  "Vaardigheden": 1,
+  "Kwaliteiten": 1,
+  "Interesses": 1,
+  "Werkervaring": 1,
+  "Opleidingen": 1,
+  "Cursussen en certificaten": 1,
+  "Persoonlijk": 1,
+  "Levenslijn (alles op één tijdlijn)": 1
+ }
+}
