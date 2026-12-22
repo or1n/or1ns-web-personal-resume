@@ -2,6 +2,7 @@
 import { initTheme, initTabs } from "/shared/js/ui.mjs";
 import { html, fresh, sty } from "/shared/js/view.mjs";
 import { startLoad } from "/shared/js/loader.mjs";
+import { showPageError } from "/shared/js/data-states.mjs";
 import { ask } from "/shared/js/dialog.mjs";
 import { toast, initFeedback } from "/shared/js/feedback.mjs";
 import { fileToDataUrl } from "/shared/js/image.mjs";
@@ -177,5 +178,6 @@ try {
   drawPanel(); preview(); drawProfiles();
 } catch (err) {
   loadUi.fail(err);
+  showPageError(err, { message: 'Kan de gegevens niet laden / Could not load your CVs' });
   fresh(html`<p>Kan de gegevens niet laden: ${err.message}. Start de app met "Start CV.cmd".</p>`, panel);
 }

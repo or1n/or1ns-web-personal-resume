@@ -59,7 +59,7 @@
 .cvb-preview { min-width: 0; }
 .cvb-preview__head { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; margin-bottom: var(--space-2); }
 .cvb-sheet-wrap { background: var(--panel-2); border: var(--border-w) solid var(--border); border-radius: var(--radius); padding: var(--space-4); overflow: auto; max-height: calc(100vh - 120px); }
-.cvb-sheet { --pw: 210mm; --ph: 297mm; width: var(--pw); margin: 0 auto; background: #fff; box-shadow: 0 2px 20px rgb(0 0 0 / .25);
+.cvb-sheet { --pw: 210mm; --ph: 297mm; --sheet-w: var(--pw); background: #fff; box-shadow: 0 2px 20px rgb(0 0 0 / .25);
   /* a faint line where each new page starts */
   background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--ph) - 1px), #c9cfcb calc(var(--ph) - 1px), #c9cfcb var(--ph)); }
 .cvb-sheet.is-landscape { --pw: 297mm; --ph: 210mm; }
@@ -69,14 +69,11 @@
 .cvb-sheet [data-blok].is-dragging { opacity: .35; }
 .cvb-sheet [data-blok].is-before { box-shadow: 0 -3px 0 #366341; }
 .cvb-sheet [data-kolom].is-over { outline: 2px dashed #366341; outline-offset: 2px; }
-@media (max-width: 1500px) { .cvb-sheet { zoom: .8; } }
-@media (max-width: 1250px) { .cvb-sheet { zoom: .65; } }
 @media (max-width: 1000px) {
   .cvb { grid-template-columns: 1fr; }
   .cvb-panel { position: static; max-height: none; }
-  .cvb-sheet { zoom: .5; }
 }
-@media (max-width: 640px) { .hide-sm { display: none; } .topbar { grid-template-columns: 1fr; } .tabs { width: 100%; } .tab { flex: 1; } .grid-2, .grid-3 { grid-template-columns: 1fr; } .cvb-sheet { zoom: .4; } }
+@media (max-width: 640px) { .hide-sm { display: none; } .topbar { grid-template-columns: 1fr; } .tabs { width: 100%; } .tab { flex: 1; } .grid-2, .grid-3 { grid-template-columns: 1fr; } }
 
 /* ==========================================================================
    The CV document
