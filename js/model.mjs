@@ -137,6 +137,16 @@ export function verplaatsBlok(ind, id, kolomId, voorId = null) {
   k.blokken.splice(i < 0 ? k.blokken.length : i, 0, id);
   return out;
 }
+/** One place up or down inside its column. */
+export function schuifBlok(ind, id, stap) {
+  const out = structuredClone(ind);
+  const k = alleKolommen(out).find((x) => x.blokken.includes(id));
+  if (!k) return ind;
+  const i = k.blokken.indexOf(id), j = i + stap;
+  if (j < 0 || j >= k.blokken.length) return ind;
+  [k.blokken[i], k.blokken[j]] = [k.blokken[j], k.blokken[i]];
+  return out;
+}
 export function rijToevoegen(ind, naIndex = ind.rijen.length - 1) {
   const out = structuredClone(ind);
   out.rijen.splice(naIndex + 1, 0, { id: uid('r'), kolommen: [{ id: uid('k'), breedte: 1, blokken: [] }] });
@@ -212,8 +222,12 @@ export function herstelCV(cv) {
   const c = { ...basis, ...(cv || {}) };
   c.id = typeof c.id === 'string' && /^[\w-]{1,64}$/.test(c.id) ? c.id : uid('cv');
   c.taal = c.taal === 'en' ? 'en' : 'nl';
+  c.naam = typeof c.naam === 'string' && c.naam.trim() ? c.naam.slice(0, 200) : basis.naam;
+  c.updated = typeof c.updated === 'string' && Number.isFinite(Date.parse(c.updated)) ? c.updated : basis.updated;
   const i = { ...basis.inhoud, ...(c.inhoud || {}) };
   i.persoon = { ...basis.inhoud.persoon, ...FOTO_UITSNEDE, ...(i.persoon || {}) };
+  for (const k of ['naam', 'titel', 'intro']) i.persoon[k] = typeof i.persoon[k] === 'string' ? i.persoon[k] : '';
+  if (!geldigeFoto(i.persoon.foto)) i.persoon.foto = null;
   i.persoon.fotoX = klem(i.persoon.fotoX, 0, 100, 50);
   i.persoon.fotoY = klem(i.persoon.fotoY, 0, 100, 50);
   i.persoon.fotoZoom = klem(i.persoon.fotoZoom, 1, 4, 1);
@@ -229,49 +243,73 @@ export function herstelCV(cv) {
   }));
   c.inhoud = i;
   c.indeling = herstelIndeling(c.indeling);
-  c.stijl = { ...STIJL, ...(c.stijl || {}) };
-  c.stijl.fotoBreedte = klem(c.stijl.fotoBreedte, 10, 80, 30);
-  c.stijl.fotoHoogte = klem(c.stijl.fotoHoogte, 10, 100, 30);
-  if (!['rond', 'afgerond', 'recht'].includes(c.stijl.fotoVorm)) c.stijl.fotoVorm = 'rond';
+  c.stijl = herstelStijl(c.stijl);
   return c;
 }
+
+/** Only a picture held in the file itself: an address would make the page ask an outside server. */
+export const MAX_FOTO = 2_100_000; // a 1.5 MB photo as a data URL
+export const geldigeFoto = (f) => typeof f === 'string' && f.length <= MAX_FOTO && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(f);
+
+// [min, max] of every number, as in the style panel
+const GRENZEN = {
+  grootte: [7, 13], naamGrootte: [14, 44], kopGrootte: [7, 18], introGrootte: [7, 13], itemGrootte: [6.5, 12], kleinGrootte: [6, 10],
+  kopDikte: [400, 800], regel: [1, 2], marge: [6, 30], tussenruimte: [2, 16], lijn: [0, 2], fotoBreedte: [10, 80], fotoHoogte: [10, 100],
+};
+const KEUZES = { fontTekst: Object.keys(FONTS), fontKop: Object.keys(FONTS), tijdlijn: ['lijn', 'lijst'], levenslijn: ['horizontaal', 'verticaal'], fotoVorm: ['rond', 'afgerond', 'recht'] };
+
+function herstelStijl(stijl) {
+  const s = {};
+  for (const [k, d] of Object.entries(STIJL)) {
+    const v = stijl?.[k] ?? d;
+    if (GRENZEN[k]) s[k] = v === '' ? d : klem(v, ...GRENZEN[k], d);
+    else if (KEUZES[k]) s[k] = KEUZES[k].includes(v) ? v : d;
+    else if (typeof d === 'boolean') s[k] = typeof v === 'boolean' ? v : d;
+    else s[k] = typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : d;
+  }
+  return s;
+}
+
+/** The CVs in an exported file (one CV or { cvs }), with new ids. Throws when it is not a CV export. */
+export function leesImport(text) {
+  const d = JSON.parse(text);
+  const ruw = Array.isArray(d?.cvs) ? d.cvs : [d];
+  if (!ruw.length || !ruw.every((x) => x && typeof x.inhoud === 'object' && x.inhoud)) throw new Error('Not a CV export');
+  return ruw.map((x) => ({ ...herstelCV(x), id: uid('cv') }));
+}
+
+/** Printed pages: every page keeps the margin above and below (all lengths in mm). */
+export const paginas = (hoogte, pagina, marge) => Math.max(1, Math.ceil((hoogte - 2 * marge) / (pagina - 2 * marge) - 0.01));
 
 export const diplomaTekst = (x, taal = 'nl') => KOPPEN[taal][x.soort === 'cursus' ? 'certificaat' : 'diploma'];
 
 // ---------- plain text: what an ATS, AI or screen reader should get, in reading order ----------
 export function platteTekst(cv) {
-  const t = KOPPEN[cv.taal], { inhoud: i } = cv, out = [];
-  const p = i.persoon;
-  if (p.naam) out.push(p.naam.toUpperCase());
-  if (p.titel) out.push(p.titel);
-  const contact = i.personalia.filter((x) => x.tonen && x.waarde).map((x) => `${x.label}: ${x.waarde}`);
-  if (contact.length) out.push('', t.personalia.toUpperCase(), ...contact);
-  if (p.intro) out.push('', t.profiel.toUpperCase(), p.intro);
-  for (const soort of SOORTEN) {
-    const lijst = vanSoort(cv, soort);
-    if (!lijst.length) continue;
-    out.push('', t[soort].toUpperCase());
-    for (const x of lijst) {
-      out.push(`${[[x.niveau, x.titel].filter(Boolean).join(' '), x.organisatie].filter(Boolean).join(' – ')}${x.plaats ? `, ${x.plaats}` : ''} (${periode(x, cv.taal)})${x.diploma ? ` – ${diplomaTekst(x, cv.taal)}` : ''}`);
-      if (x.tekst) out.push(x.tekst);
-      if (x.voorbeeld) out.push(x.voorbeeld);
-    }
-  }
-  if (i.vaardigheden.length) out.push('', t.vaardigheden.toUpperCase(), ...i.vaardigheden.map((v) => `${v.groep}: ${v.items}${v.toelichting ? `. ${v.toelichting}` : ''}`));
-  if (i.talen.length) out.push('', t.talen.toUpperCase(), ...i.talen.map((x) => `${x.naam}${x.niveau ? ` (${x.niveau})` : ''}`));
-  if (i.kwaliteiten.length) out.push('', t.kwaliteiten.toUpperCase(), i.kwaliteiten.map((x) => x.tekst).join(', '));
-  if (i.interesses.length) out.push('', t.interesses.toUpperCase(), i.interesses.map((x) => (x.toelichting ? `${x.tekst} (${x.toelichting})` : x.tekst)).join(', '));
-  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
-}
-
-/** schema.org Person as JSON-LD, so AI tools and search engines that read the page get the facts structured. */
-export function jsonLd(cv) {
-  const i = cv.inhoud, v = (label) => i.personalia.find((x) => x.tonen && x.label.toLowerCase().startsWith(label))?.waarde;
-  return {
-    '@context': 'https://schema.org', '@type': 'Person', name: i.persoon.naam, jobTitle: i.persoon.titel || undefined, description: i.persoon.intro || undefined,
-    email: v('e-mail') || v('email') || undefined, telephone: v('telefoon') || v('phone') || undefined,
-    knowsLanguage: i.talen.map((x) => x.naam), knowsAbout: i.vaardigheden.flatMap((g) => g.items.split(/,(?![^()]*\))/).map((s) => s.trim()).filter(Boolean)),
-    hasOccupation: vanSoort(cv, 'werk').map((x) => ({ '@type': 'Occupation', name: x.titel, description: x.tekst || undefined })),
-    alumniOf: vanSoort(cv, 'opleiding').map((x) => ({ '@type': 'EducationalOrganization', name: x.organisatie || x.titel })),
+  const t = KOPPEN[cv.taal], { inhoud: i } = cv, p = i.persoon, out = [];
+  const regels = (x) => {
+    out.push(`${[[x.niveau, x.titel].filter(Boolean).join(' '), x.organisatie].filter(Boolean).join(' – ')}${x.plaats ? `, ${x.plaats}` : ''} (${periode(x, cv.taal)})${x.diploma ? ` – ${diplomaTekst(x, cv.taal)}` : ''}`);
+    if (x.tekst) out.push(x.tekst);
+    if (x.voorbeeld) out.push(x.voorbeeld);
   };
+  const sectie = (kop, lijst) => { if (lijst.length) out.push('', kop.toUpperCase(), ...lijst); };
+  const blok = {
+    kop() {
+      if (p.naam) out.push('', p.naam.toUpperCase());
+      if (p.titel) out.push(p.titel);
+      if (p.intro) out.push('', t.profiel.toUpperCase(), p.intro);
+    },
+    personalia: () => sectie(t.personalia, i.personalia.filter((x) => x.tonen && x.waarde).map((x) => `${x.label}: ${x.waarde}`)),
+    vaardigheden: () => sectie(t.vaardigheden, i.vaardigheden.map((v) => `${v.groep}: ${v.items}${v.toelichting ? `. ${v.toelichting}` : ''}`)),
+    talen: () => sectie(t.talen, i.talen.map((x) => `${x.naam}${x.niveau ? ` (${x.niveau})` : ''}`)),
+    kwaliteiten: () => sectie(t.kwaliteiten, i.kwaliteiten.length ? [i.kwaliteiten.map((x) => x.tekst).join(', ')] : []),
+    interesses: () => sectie(t.interesses, i.interesses.length ? [i.interesses.map((x) => (x.toelichting ? `${x.tekst} (${x.toelichting})` : x.tekst)).join(', ')] : []),
+  };
+  for (const id of cv.indeling.rijen.flatMap((r) => r.kolommen.flatMap((k) => k.blokken))) {
+    if (blok[id]) { blok[id](); continue; }
+    const lijst = id === 'levenslijn' ? nieuwsteEerst(i.items) : vanSoort(cv, BLOKKEN[id].soort);
+    if (!lijst.length) continue;
+    out.push('', t[id].toUpperCase());
+    lijst.forEach(regels);
+  }
+  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }

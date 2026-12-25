@@ -7,7 +7,5 @@ export const { t, i18n, locale, words } = appI18n(STRINGS, { base: 'nl' });
 const patterns = [
   [/^(\d+) pagina's?$/, (_, n) => `${n} page${n === '1' ? '' : 's'}`],
   [/^Rij (\d+)$/, (_, n) => `Row ${n}`],
-  [/^"(.*)" verwijderen\?$/, (_, n) => `Delete "${n}"?`],
-  [/^Deze versie is daarna weg/, 'This version is then gone (the daily backup in data/backups stays).'],
 ];
 await startDomTranslation({ t, base: 'nl', words, patterns, skip: ['#sheet', '.cvb-sheet-wrap'] });

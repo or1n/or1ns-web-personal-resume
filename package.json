@@ -4,6 +4,6 @@
   "private": true, "license": "Apache-2.0",
   "type": "module",
   "description": "CV builder: blocks you move around, timeline, A4 portrait or landscape, ATS-readable PDF and text. Part of web-apps; uses the shared UI.",
-  "scripts": { "start": "node server.mjs", "test": "node --test tests/model.test.mjs" },
+  "scripts": { "start": "node server.mjs", "test": "node --test tests/model.test.mjs tests/demo.test.mjs tests/i18n.test.mjs tests/fixes.test.mjs tests/profile-guard.test.mjs" },
   "engines": { "node": ">=20" }
 }

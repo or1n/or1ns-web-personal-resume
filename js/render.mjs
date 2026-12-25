@@ -111,7 +111,7 @@ export function renderCV(cv, { ats = false } = {}) {
       const kols = r.kolommen.map((k, j) => {
         // a narrow first column of several gets the soft side panel
         const zij = s.zijvlak && r.kolommen.length > 1 && j === 0 && k.breedte < Math.max(...r.kolommen.map((x) => x.breedte));
-        return html`<div class=${`cv-kol${zij ? ' cv-kol--zij' : ''}`} data-kolom=${k.id}>${k.blokken.map((b) => html`<div class="cv-sleep" data-blok=${b}>${blokView(cv, b)}</div>`)}</div>`;
+        return html`<div class=${`cv-kol${zij ? ' cv-kol--zij' : ''}`} data-kolom=${k.id}>${k.blokken.map((b) => html`<div class="cv-sleep" draggable="true" data-blok=${b}>${blokView(cv, b)}</div>`)}</div>`;
       });
       return html`<div class="cv-rij" ${sty(`grid-template-columns:${r.kolommen.map((k) => `minmax(0,${k.breedte}fr)`).join(' ')}`)}>${kols}</div>`;
     });

@@ -8,8 +8,7 @@ import { toast, initFeedback } from "/shared/js/feedback.mjs";
 import { fileToDataUrl } from "/shared/js/image.mjs";
 import * as M from "./model.mjs";
 import { load, profile, profiles, createProfile } from "./store.mjs";
-import { startCV } from "./seed.mjs";
-import { $, NIEUW, changed, cv, drawPanel, fotoBijwerken, kaderMaat, panel, persist, preview, setView, sheet, state, view } from "./app-panel.mjs";
+import { $, NIEUW, changed, cv, drawPanel, fotoBijwerken, kaderMaat, panel, preview, saver, setView, state, view } from "./app-panel.mjs";
 import { t as tl } from "./i18n.mjs";
 
 /** @param {string} s @param {ParentNode} [r] @returns {any} */
@@ -40,17 +39,24 @@ panel.addEventListener('input', (e) => {
   if (el.type === 'checkbox') x[f] = el.checked;
   else if (f === 'van' || f === 'tot') { el.classList.toggle('is-invalid', !M.geldigeDatum(el.value)); if (!M.geldigeDatum(el.value)) return; x[f] = el.value; }
   else x[f] = el.value;
-  if (lijst === 'items' && f === 'titel') { const h = el.closest('.cvb-row')?.querySelector('strong'); if (h) h.textContent = el.value || 'Nieuw'; }
-  changed(lijst === 'items' && (f === 'soort'));
+  changed(lijst === 'items' && (f === 'soort' || f === 'titel'));
 });
 // reorder of items happens on blur of the date fields, so the list does not jump while typing
 panel.addEventListener('change', (e) => {
-  if (/** @type {any} */ (e.target).dataset.lijst === 'items' && ['van', 'tot'].includes(/** @type {any} */ (e.target).dataset.f)) drawPanel();
+  if (/** @type {any} */ (e.target).dataset.lijst === 'items' && ['van', 'tot'].includes(/** @type {any} */ (e.target).dataset.f)) setTimeout(drawPanel);   // after the focus has moved on
+});
+panel.addEventListener('change', (e) => {
+  const el = /** @type {any} */ (e.target);
+  if (!el.dataset.move) return;
+  cv().indeling = M.verplaatsBlok(cv().indeling, el.dataset.move, el.value);
+  changed(true);
 });
 
 panel.addEventListener('change', async (e) => {
   if (/** @type {any} */ (e.target).id === 'foto' && /** @type {any} */ (e.target).files[0]) {
     const f = /** @type {any} */ (e.target).files[0];
+    /** @type {any} */ (e.target).value = '';   // the same file can be picked again
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(f.type)) return toast(tl("photoType"), { tone: 'warn' });
     if (f.size > 1_500_000) return toast(tl("thePhotoIsLargerThan"), { tone: 'warn' });
     Object.assign(cv().inhoud.persoon, { foto: await fileToDataUrl(f) }, M.FOTO_UITSNEDE);
     changed(true);
@@ -58,11 +64,12 @@ panel.addEventListener('change', async (e) => {
   }
   if (/** @type {any} */ (e.target).id === 'import' && /** @type {any} */ (e.target).files[0]) {
     try {
-      const d = JSON.parse(await /** @type {any} */ (e.target).files[0].text());
-      const list = (Array.isArray(d.cvs) ? d.cvs : [d]).map((x) => ({ ...M.herstelCV(x), id: M.uid('cv') }));
+      const file = /** @type {any} */ (e.target).files[0];
+      /** @type {any} */ (e.target).value = '';
+      const list = M.leesImport(await file.text());
       state.cvs.push(...list); state.active = list[0].id;
-      toast(`${list.length} CV geïmporteerd.`, { tone: 'success' });
-      changed(true);
+      toast(tl("cvsImported", { count: list.length }), { tone: 'success' });
+      changed(true, false);
     } catch { toast(tl("thisFileIsNotA"), { tone: 'error' }); }
   }
 });
@@ -76,13 +83,15 @@ panel.addEventListener('click', async (e) => {
     case 'nieuw': c.inhoud[l].push({ id: M.uid('i'), ...NIEUW[l](b.dataset.soort) }); return changed(true);
     case 'weg': {
       const x = c.inhoud[l].find((y) => y.id === b.dataset.id);
-      if (l === 'items' && x?.titel && !(await ask({ title: tl("delete2"), text: x.titel, ok: tl("delete"), tone: 'danger' }))) return;
+      const text = x && ['titel', 'naam', 'tekst', 'groep', 'waarde', 'items', 'label', 'organisatie'].map((k) => x[k]).find((v) => v?.trim());
+      if (text && !(await ask({ title: tl("delete2"), text, ok: tl("delete"), cancel: tl("cancel"), tone: 'danger' }))) return;
       c.inhoud[l] = c.inhoud[l].filter((y) => y.id !== b.dataset.id); return changed(true);
     }
     case 'op': case 'neer': verschuif(c.inhoud[l], b.dataset.id, op === 'op' ? -1 : 1); return changed(true);
     case 'fotoreset': Object.assign(c.inhoud.persoon, M.FOTO_UITSNEDE); return changed(true);
     case 'geenfoto': c.inhoud.persoon.foto = null; return changed(true);
     case 'ori': ind.oriëntatie = b.dataset.v; return changed(true);
+    case 'blok-op': case 'blok-neer': return set(M.schuifBlok(ind, b.dataset.blokId, op === 'blok-op' ? -1 : 1));
     case 'verberg': return set(M.verplaatsBlok(ind, b.dataset.blokId, 'verborgen'));
     case 'rij+': return set(M.rijToevoegen(ind));
     case 'rij-weg': return set(M.rijVerwijderen(ind, b.dataset.rij));
@@ -92,13 +101,13 @@ panel.addEventListener('click', async (e) => {
     case 'kol-links': case 'kol-rechts': return set(M.kolomVerschuiven(ind, b.dataset.kol, op === 'kol-links' ? -1 : 1));
     case 'standaard': if (await ask({ title: tl("restoreTheDefaultLayout"), text: tl("yourContentStaysOnlyThe") })) set(M.standaardIndeling()); return;
     case 'kleuren': for (const k of ['accent', 'tekst', 'grijs', 'vlak']) c.stijl[k] = M.STIJL[k]; return changed(true);
-    case 'kies': state.active = b.dataset.cvid; return changed(true);
+    case 'kies': state.active = b.dataset.cvid; return changed(true, false);
     case 'hernoem': { const n = await ask({ title: tl("nameOfThisVersion"), input: { value: c.naam } }); if (n?.trim()) { c.naam = n.trim(); changed(true); } return; }
-    case 'kopie': { const n = { ...structuredClone(c), id: M.uid('cv'), naam: `${c.naam} (kopie)` }; state.cvs.push(n); state.active = n.id; return changed(true); }
-    case 'leeg': { const n = M.nieuwCV('Nieuw CV'); state.cvs.push(n); state.active = n.id; return changed(true); }
+    case 'kopie': { const n = { ...structuredClone(c), id: M.uid('cv'), naam: tl("copyName", { name: c.naam }) }; state.cvs.push(n); state.active = n.id; return changed(true); }
+    case 'leeg': { const n = M.nieuwCV(tl("newCv")); state.cvs.push(n); state.active = n.id; return changed(true); }
     case 'verwijder-cv':
-      if (!(await ask({ title: `"${c.naam}" verwijderen?`, text: tl("thisVersionIsThenGone"), ok: tl("delete"), tone: 'danger' }))) return;
-      state.cvs = state.cvs.filter((x) => x.id !== c.id); state.active = state.cvs[0].id; return changed(true);
+      if (!(await ask({ title: tl("deleteVersion", { name: c.naam }), text: tl("thisVersionIsThenGone"), ok: tl("delete"), tone: 'danger' }))) return;
+      state.cvs = state.cvs.filter((x) => x.id !== c.id); state.active = state.cvs[0].id; return changed(true, false);
     case 'export': download(`${c.naam}.json`, JSON.stringify({ v: 1, cvs: [c] }, null, 2), 'application/json'); return;
   }
 });
@@ -136,9 +145,6 @@ document.addEventListener('drop', (e) => {
   dragging = null; clear(); changed(view === 'indeling');
 });
 document.addEventListener('dragend', () => { dragging = null; clear(); document.querySelectorAll('.is-dragging').forEach((x) => x.classList.remove('is-dragging')); });
-// the preview renders [data-blok] wrappers; make them draggable
-new MutationObserver(() => sheet.querySelectorAll('[data-blok]').forEach((x) => { x.draggable = true; })).observe(sheet, { childList: true });
-
 // ---------- top bar ----------
 $('#btn-pdf').addEventListener('click', () => window.print());
 $('#ats-view').addEventListener('change', preview);
@@ -151,15 +157,18 @@ $('#btn-tekst').addEventListener('click', async () => {
 });
 document.addEventListener('click', (e) => { if (/** @type {any} */ (e.target).id === 'txt-dl') download(`${cv().inhoud.persoon.naam || 'cv'}.txt`, M.platteTekst(cv()), 'text/plain'); });
 
-// ---------- profiles: one set of CVs per profile (data/cv.json is "main"; the rest sit in data/profiles/<name>/) ----------
-const goProfile = (name) => { const u = new URL(location.href); u.searchParams.set('profile', name); location.href = u.href; };
+// ---------- profiles: one set of CVs per profile ("main" is cv.json; the rest sit in profiles/<name>/) ----------
+async function goProfile(name) {
+  if (saver.unsaved && !(await saver.flush())) { $('#profile-pick').value = profile; return toast(tl("savingFailedIsTheServer"), { tone: 'error' }); }
+  const u = new URL(location.href); u.searchParams.set('profile', name); location.href = u.href;
+}
 async function drawProfiles() {
   const pick = /** @type {HTMLSelectElement} */ ($('#profile-pick'));
   try { const names = await profiles(); fresh(html`${names.map((n) => html`<option value=${n} ?selected=${n === profile}>${n === 'main' ? 'main' : n}</option>`)}`, pick); } catch { /* the picker stays empty */ }
   pick.addEventListener('change', () => goProfile(pick.value));
 }
 $('#profile-new').addEventListener('click', async () => {
-  const name = await ask({ title: tl("newProfile"), text: 'Een profiel heeft zijn eigen CV\'s. Kies een naam met letters en cijfers.', input: { label: tl("name"), value: '', placeholder: 'bijvoorbeeld jane-doe' }, ok: tl("makeProfile"), cancel: tl("cancel") });
+  const name = await ask({ title: tl("newProfile"), text: tl("profileExplain"), input: { label: tl("name"), value: '', placeholder: tl("profilePlaceholder") }, ok: tl("makeProfile"), cancel: tl("cancel") });
   if (!name) return;
   const [made, why] = await createProfile(String(name));
   if (made) goProfile(made); else toast(why, { tone: 'warn' });
@@ -174,7 +183,7 @@ try {
   const d = await load(); loadUi.done();
   state.cvs = d.cvs.map(M.herstelCV);
   state.active = d.active;
-  if (!state.cvs.length) { const s = startCV(); state.cvs = [s]; state.active = s.id; persist(); }
+  if (!state.cvs.length) state.cvs = [M.nieuwCV(tl("newCv"))];   // saved with the first edit
   if (!state.cvs.some((c) => c.id === state.active)) state.active = state.cvs[0].id;
   drawPanel(); preview(); drawProfiles();
 } catch (err) {

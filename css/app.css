@@ -22,7 +22,6 @@
 .cvb-row__tools { --icon-btn: 28px; }
 .cvb-row__head { display: flex; gap: var(--space-2); align-items: center; justify-content: space-between; }
 .cvb-row__head strong { font-size: var(--text-sm); }
-.cvb-foto { width: 64px; height: 64px; object-fit: cover; border-radius: 50%; border: var(--border-w) solid var(--border); }
 
 /* layout editor: a small map of the page */
 .cvb-map { display: grid; gap: var(--space-2); }
@@ -34,7 +33,7 @@
 .cvb-mapcol__tools { display: flex; gap: 2px; align-items: center; font-size: var(--text-xs); }
 .cvb .cvb-mapcol__tools input { width: 4.2em; padding: 2px 4px; min-height: 0; height: 26px; }
 .cvb-mapcol__tools { --icon-btn: 24px; }
-.cvb-chip { display: flex; align-items: center; gap: 4px; padding: 4px 6px; background: var(--panel); border: var(--border-w) solid var(--border); border-radius: 6px; font-size: var(--text-xs); font-weight: 700; cursor: grab; user-select: none; }
+.cvb-chip { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px 6px; background: var(--panel); border: var(--border-w) solid var(--border); border-radius: 6px; font-size: var(--text-xs); font-weight: 700; cursor: grab; user-select: none; }
 .cvb-chip span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .cvb-chip { --icon-btn: 20px; }
 .cvb-chip.is-dragging { opacity: .4; }
@@ -180,9 +179,9 @@
   :has(#sheet) > :not(:has(#sheet)):not(#sheet) { display: none !important; }
   body :has(#sheet) { display: block !important; position: static !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; border: 0 !important; transform: none !important; }
   body, .frame, .cvb, .cvb-preview { position: static !important; grid-template-columns: none !important; }
-  /* the printed page is the preview sheet itself: same width, same inner margin, one A4 page */
-  .cvb-sheet { width: var(--pw) !important; height: var(--ph) !important; zoom: 1 !important; margin: 0 !important; overflow: hidden !important; box-shadow: none !important; background: #fff !important; }
-  .cvb-sheet .cv { box-sizing: border-box !important; width: var(--pw) !important; height: var(--ph) !important; min-height: 0 !important; padding: var(--marge) !important; overflow: hidden !important; }
+  /* the printed page is the preview sheet itself: same width, same inner margin, as many A4 pages as it needs */
+  .cvb-sheet { width: var(--pw) !important; height: auto !important; zoom: 1 !important; margin: 0 !important; overflow: visible !important; box-shadow: none !important; background: #fff !important; }
+  .cvb-sheet .cv { box-sizing: border-box !important; width: var(--pw) !important; height: auto !important; min-height: calc(var(--ph) - 0.5mm) !important; padding: var(--marge) !important; overflow: visible !important; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .cvb-sheet [data-blok] { outline: none !important; box-shadow: none !important; }
   .cv, .cv * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
