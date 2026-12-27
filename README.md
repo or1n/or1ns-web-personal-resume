@@ -46,7 +46,7 @@ Wide screens: the same page at 1440 and 3840 wide.
 
 **A4 preview**
 
-<img src="docs/screenshots/f1-preview.png" width="900" alt="A4 preview">
+<img src="docs/screenshots/f1-preview.png" width="700" alt="A4 preview">
 
 **Content**
 
