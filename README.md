@@ -16,17 +16,13 @@
 
 Screenshots use the invented demo profile `jane-doe`; dark theme.
 
-<details>
-<summary><b>More screenshots (2)</b></summary>
-<br>
+### More screenshots
 
 Wide screens: the same page at 1440 and 3840 wide.
 
 <img src="docs/screenshots/resume-1440.png" width="900" alt="Resume Builder">
 
 <img src="docs/screenshots/resume-3840.png" width="900" alt="Resume Builder">
-
-</details>
 
 ## Features
 
@@ -40,31 +36,27 @@ Wide screens: the same page at 1440 and 3840 wide.
 | **Profiles** | Each profile has its own set of CVs. "main" is your own data; the profile picker in the top bar switches (`?profile=<name>`) and "+ Profile" makes a new one. |
 | **Export** | PDF through the print dialog (page size and margins set from the layout), a plain text version, and an ATS view in reading order. |
 
-<details>
-<summary><b>Feature screenshots (5)</b></summary>
-<br>
+### Feature screenshots
 
 **A4 preview**
 
-<img src="docs/screenshots/f1-preview.png" width="700" alt="A4 preview">
+<img src="docs/screenshots/f1-preview.png" width="457" alt="A4 preview">
 
 **Content**
 
-<img src="docs/screenshots/f2-content.png" width="900" alt="Content">
+<img src="docs/screenshots/f2-content.png" width="638" alt="Content">
 
 **Layout**
 
-<img src="docs/screenshots/f3-layout.png" width="900" alt="Layout">
+<img src="docs/screenshots/f3-layout.png" width="638" alt="Layout">
 
 **Style**
 
-<img src="docs/screenshots/f4-style.png" width="900" alt="Style">
+<img src="docs/screenshots/f4-style.png" width="638" alt="Style">
 
 **Versions**
 
-<img src="docs/screenshots/f5-versions.png" width="900" alt="Versions">
-
-</details>
+<img src="docs/screenshots/f5-versions.png" width="638" alt="Versions">
 
 ## How it is built
 
@@ -79,16 +71,12 @@ Wide screens: the same page at 1440 and 3840 wide.
 | **Safety** | Shared server guard: security headers, cross-site write check, rate limit with timed blocks; fonts served locally, so the page makes no outside requests |
 | **Quality** | `node:test` files next to the code; type check, lint, raw-HTML and secret scan before every release |
 
-<details>
-<summary><b>Coding notes</b></summary>
-<br>
+### Coding notes
 
 - **The model repairs itself.** `js/model.mjs` holds the CV schema and `herstelCV`, which the server runs on every write, so an imported or old file is cleaned to the current shape instead of rejected.
 - **Print-first rendering.** The preview and the PDF come from the same lit-html render; print CSS and the layout's page size do the export, no PDF library.
 - **Fonts are stored with the app** (`fonts/`, SIL Open Font License), so the page makes no outside requests.
 - **Safe writes.** `cv.json` is written atomically, one write at a time; each save sends the `saved` stamp it read and the server answers 409 if another tab saved first. A daily copy goes to `backups/cv-<day>.json` before the first change of the day; the optional server copy comes from `shared/node/userdir.mjs`.
-
-</details>
 
 ## Run
 
