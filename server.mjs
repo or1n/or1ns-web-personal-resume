@@ -9,7 +9,7 @@ import { shield } from "../../shared/node/guard.mjs";
 import { suitePort } from "../../shared/node/suites.mjs";
 import { userDataDir, startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
 import { existsSync } from "node:fs";
-import { mkdir, copyFile, stat, readdir } from "node:fs/promises";
+import { stat, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { send, sendProblem, readJson, serveFile, guard, isSharedAsset } from "../../shared/node/http.mjs";
@@ -17,6 +17,7 @@ import { profileRoutes } from "../../shared/node/profile-routes.mjs";
 import { s as sc } from "../../shared/node/schema.mjs";
 import { serveAppFile } from "../../shared/node/asset-links.mjs";
 import { writeAtomic, readJsonFile } from "../../shared/node/files.mjs";
+import { backupDaily } from "../../shared/node/backup.mjs";
 import { herstelCV } from "./js/model.mjs";
 import { unpackFotos } from "./js/fotos.mjs";
 import { demoCV } from "./js/demo.mjs";
@@ -29,7 +30,6 @@ const STORE = { suite: "PersonalSuite", app: "resume", dir: DATA }; startMirror(
 // Profiles: "main" is cv.json; every other profile is its own folder profiles/<name>/cv.json.
 const PROFILE_RE = /^[a-z0-9][a-z0-9-]{0,30}$/;
 const fileOf = (profile) => (profile === "main" ? join(DATA, "cv.json") : join(DATA, "profiles", profile, "cv.json"));
-const backupsOf = (profile) => (profile === "main" ? join(DATA, "backups") : join(DATA, "profiles", profile, "backups"));
 /** No ?profile=: "main" (your own data) when it exists, else the shipped example profile, so a fresh clone needs no real data. */
 const defaultProfile = () => (existsSync(fileOf("main")) ? "main" : "jane-doe");
 function profileOf(url) {
@@ -60,14 +60,12 @@ const cleanCV = (cv) => (isObj(cv) ? herstelCV(cv) : null);
 let queue = Promise.resolve();
 const serial = (fn) => { const p = queue.then(fn, fn); queue = p.catch(() => {}); return p; };
 const writeData = (body, profile = "main") => serial(async () => {
-  const FILE = fileOf(profile), BACKUPS = backupsOf(profile);
+  const FILE = fileOf(profile);
   const before = await readData(profile);
   if (body.base !== undefined && before.saved && body.base !== before.saved) throw httpError(409, "Changed in another tab; reloading.");
   const cvs = Array.isArray(body.cvs) ? unpackFotos(body.cvs.slice(0, 200), body.fotos).map(cleanCV).filter(Boolean) : before.cvs;
   const active = typeof body.active === "string" ? body.active.slice(0, 64) : before.active;
-  await mkdir(BACKUPS, { recursive: true });
-  const day = new Date().toISOString().slice(0, 10), copy = join(BACKUPS, `cv-${day}.json`);
-  if (before.saved && !(await stat(copy).catch(() => null))) await copyFile(FILE, copy);
+  backupDaily(FILE);
   const saved = new Date().toISOString();
   await writeAtomic(FILE, JSON.stringify({ v: 1, saved, active, cvs }, null, 2) + "\n");
   return { ok: true, saved, count: cvs.length };
