@@ -5,6 +5,7 @@
 // It answers only on this PC and only to its own page (shared guard).
 //
 // Served by the Personal suite only: http://localhost:8780/resume/
+import { PROFILE_RE } from "../../shared/node/profile-store.mjs";
 import { shield } from "../../shared/node/guard.mjs";
 import { suitePort } from "../../shared/node/suites.mjs";
 import { userDataDir, startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
@@ -28,7 +29,6 @@ const LEGACY_DATA = join(ROOT, "data");
 const DATA = userDataDir({ suite: "PersonalSuite", app: "resume", legacy: LEGACY_DATA });   // your data lives in your AppData (PersonalSuite); the old folder is only copied from, once
 const STORE = { suite: "PersonalSuite", app: "resume", dir: DATA }; startMirror(STORE);
 // Profiles: "main" is cv.json; every other profile is its own folder profiles/<name>/cv.json.
-const PROFILE_RE = /^[a-z0-9][a-z0-9-]{0,30}$/;
 const fileOf = (profile) => (profile === "main" ? join(DATA, "cv.json") : join(DATA, "profiles", profile, "cv.json"));
 /** No ?profile=: "main" (your own data) when it exists, else the shipped example profile, so a fresh clone needs no real data. */
 const defaultProfile = () => (existsSync(fileOf("main")) ? "main" : "jane-doe");
@@ -63,7 +63,9 @@ const writeData = (body, profile = "main") => serial(async () => {
   const FILE = fileOf(profile);
   const before = await readData(profile);
   if (body.base !== undefined && before.saved && body.base !== before.saved) throw httpError(409, "Changed in another tab; reloading.");
-  const cvs = Array.isArray(body.cvs) ? unpackFotos(body.cvs.slice(0, 200), body.fotos).map(cleanCV).filter(Boolean) : before.cvs;
+  // refused, never cut off: a silently shortened list would lose CVs
+  if (Array.isArray(body.cvs) && body.cvs.length > 200) throw httpError(413, "Too many CVs (over 200); remove some first.");
+  const cvs = Array.isArray(body.cvs) ? unpackFotos(body.cvs, body.fotos).map(cleanCV).filter(Boolean) : before.cvs;
   const active = typeof body.active === "string" ? body.active.slice(0, 64) : before.active;
   backupDaily(FILE);
   const saved = new Date().toISOString();
