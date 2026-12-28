@@ -6,6 +6,7 @@
 //
 // Served by the Personal suite only: http://localhost:8780/resume/
 import { shield } from "../../shared/node/guard.mjs";
+import { suitePort } from "../../shared/node/suites.mjs";
 import { userDataDir, startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
 import { existsSync } from "node:fs";
 import { mkdir, copyFile, stat, readdir } from "node:fs/promises";
@@ -40,7 +41,7 @@ async function listProfiles() {
   const dirs = await readdir(join(DATA, "profiles"), { withFileTypes: true }).catch(() => []);
   return ["main", ...dirs.filter((d) => d.isDirectory() && PROFILE_RE.test(d.name)).map((d) => d.name).sort()];
 }
-const PORT = Number(process.env.SUITE_PORT || process.env.PORT) || 8780;   // the Personal suite's port (one port per suite)
+const PORT = Number(process.env.SUITE_PORT || process.env.PORT) || suitePort("personal");   // the Personal suite's port (one port per suite)
 const HEADER = "x-cv-app";
 
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
