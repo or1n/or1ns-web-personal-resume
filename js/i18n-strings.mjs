@@ -379,3 +379,5 @@ export const STRINGS = {
     howAnAtsOrAi: "Zo leest een ATS of AI je CV in. Klopt de volgorde en staat alles erin?",
   },
 };
+STRINGS.en.longCv = "Usually 1 to 2 pages is enough.";
+STRINGS.nl.longCv = "Meestal is 1 tot 2 pagina's genoeg.";

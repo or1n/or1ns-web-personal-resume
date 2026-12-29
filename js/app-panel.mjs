@@ -61,12 +61,13 @@ function drawPreview() {
   const note = $('#fit-note');
   note.hidden = false;
   note.textContent = `${pages} pagina${pages > 1 ? "'s" : ''}`;
+  $('#long-hint').hidden = pages <= 2;
 }
 
 // ---------- panel: content ----------
 // `d` holds the data-* keys the panel events read: { lijst, id, f } plus optional pattern / aria label
 const field = (label, body, cls = '') => html`<label class=${`field ${cls}`}><span class="field__label">${label}</span>${body}</label>`;
-const inp = (d, value, ph = '') => html`<input class="input" data-lijst=${d.lijst ?? nothing} data-id=${d.id ?? nothing} data-f=${d.f ?? nothing} pattern=${d.pattern ?? nothing} aria-label=${d.aria ?? nothing} .value=${live(value ?? '')} placeholder=${ph}>`;
+const inp = (d, value, ph = '') => html`<input class="input" data-lijst=${d.lijst ?? nothing} data-id=${d.id ?? nothing} data-f=${d.f ?? nothing} pattern=${d.pattern ?? nothing} list=${d.list ?? nothing} aria-label=${d.aria ?? nothing} .value=${live(value ?? '')} placeholder=${ph}>`;
 const area = (d, value, rows = 3) => html`<textarea class="input" data-lijst=${d.lijst ?? nothing} data-id=${d.id ?? nothing} data-f=${d.f ?? nothing} aria-label=${d.aria ?? nothing} rows=${rows} .value=${live(value ?? '')}></textarea>`;
 const check = (d, on, aria) => html`<input type="checkbox" data-lijst=${d.lijst} data-id=${d.id ?? nothing} data-f=${d.f} .checked=${live(!!on)} aria-label=${aria ?? nothing}>`;
 const tools = (lijst, id) => html`<span class="cvb-row__tools">
@@ -88,7 +89,7 @@ function inhoudView(c) {
       <div class="cvb-row__head"><strong>${x.titel || tl("newItem")}</strong>${tools('items', x.id)}</div>
       ${s === 'werk' ? field(tl("role"), inp(r('items', x, 'titel'), x.titel))
         : html`<div class="ui-cols ui-cols--tight">${field(tl("levelBoldOptional"), inp(r('items', x, 'niveau'), x.niveau, tl("eGBachelor")))}${field(tl("studyCourse"), inp(r('items', x, 'titel'), x.titel))}</div>`}
-      <div class="ui-cols ui-cols--tight">${field(tl("organisation"), inp(r('items', x, 'organisatie'), x.organisatie))}${field(tl("place"), inp(r('items', x, 'plaats'), x.plaats))}</div>
+      <div class="ui-cols ui-cols--tight">${field(tl("organisation"), inp(r('items', x, 'organisatie', { list: 'hub-parties' }), x.organisatie))}${field(tl("place"), inp(r('items', x, 'plaats'), x.plaats))}</div>
       <div class="ui-cols ui-cols--3 ui-cols--tight">${field(tl("from"), inp(r('items', x, 'van', { pattern: jm }), x.van, tl("yyyyOrYyyyMm")))}${field(tl("to"), inp(r('items', x, 'tot', { pattern: jm }), x.tot, tl("emptyPresent")))}
         ${field(tl("kind"), html`<select class="select" data-lijst="items" data-id=${x.id} data-f="soort">${opties(M.SOORTEN.map((k) => [k, t[k]]), x.soort)}</select>`)}</div>
       ${s !== 'werk' ? html`<label class="check small">${check(r('items', x, 'diploma'), x.diploma)} ${M.diplomaTekst(x, c.taal)} ${tl("show2")}</label>` : ''}

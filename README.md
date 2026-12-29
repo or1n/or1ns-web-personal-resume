@@ -44,19 +44,19 @@ Wide screens: the same page at 1440 and 3840 wide.
 
 **Content**
 
-<img src="docs/screenshots/f2-content.png" width="638" alt="Content">
+<img src="docs/screenshots/f2-content.png" width="725" alt="Content">
 
 **Layout**
 
-<img src="docs/screenshots/f3-layout.png" width="638" alt="Layout">
+<img src="docs/screenshots/f3-layout.png" width="725" alt="Layout">
 
 **Style**
 
-<img src="docs/screenshots/f4-style.png" width="638" alt="Style">
+<img src="docs/screenshots/f4-style.png" width="725" alt="Style">
 
 **Versions**
 
-<img src="docs/screenshots/f5-versions.png" width="638" alt="Versions">
+<img src="docs/screenshots/f5-versions.png" width="725" alt="Versions">
 
 ## How it is built
 

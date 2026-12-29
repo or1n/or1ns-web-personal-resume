@@ -8,6 +8,7 @@ import { toast, initFeedback } from "/shared/js/feedback.mjs";
 import { fileToDataUrl } from "/shared/js/image.mjs";
 import * as M from "./model.mjs";
 import { load, profile, profiles, createProfile } from "./store.mjs";
+import { hubNames } from "/shared/js/hub-names.mjs";
 import { $, NIEUW, changed, cv, drawPanel, fotoBijwerken, kaderMaat, panel, preview, saver, setView, state, view } from "./app-panel.mjs";
 import { t as tl } from "./i18n.mjs";
 
@@ -185,7 +186,7 @@ try {
   state.active = d.active;
   if (!state.cvs.length) state.cvs = [M.nieuwCV(tl("newCv"))];   // saved with the first edit
   if (!state.cvs.some((c) => c.id === state.active)) state.active = state.cvs[0].id;
-  drawPanel(); preview(); drawProfiles();
+  drawPanel(); preview(); drawProfiles(); hubNames(() => profile);
 } catch (err) {
   loadUi.fail(err);
   showPageError(err, { message: 'Kan de gegevens niet laden / Could not load your CVs' });
