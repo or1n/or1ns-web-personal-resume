@@ -7,8 +7,8 @@
 // Served by the Personal suite only: http://localhost:8780/resume/
 import { PROFILE_RE } from "../../shared/node/profile-store.mjs";
 import { shield } from "../../shared/node/guard.mjs";
-import { suitePort } from "../../shared/node/suites.mjs";
-import { userDataDir, startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
+import { appData, appStore, hasFeature, instancePort } from "../../shared/node/instance.mjs";
+import { startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
 import { existsSync } from "node:fs";
 import { stat, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -22,12 +22,15 @@ import { backupDaily } from "../../shared/node/backup.mjs";
 import { herstelCV } from "./js/model.mjs";
 import { unpackFotos } from "./js/fotos.mjs";
 import { demoCV } from "./js/demo.mjs";
+import { demoStudio, startStudio } from "./lib/demo-studio.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const SHARED = resolve(ROOT, "..", "..", "shared");
 const LEGACY_DATA = join(ROOT, "data");
-const DATA = userDataDir({ suite: "PersonalSuite", app: "resume", legacy: LEGACY_DATA });   // your data lives in your AppData (PersonalSuite); the old folder is only copied from, once
-const STORE = { suite: "PersonalSuite", app: "resume", dir: DATA }; startMirror(STORE);
+const DATA = appData("resume", { legacy: LEGACY_DATA });   // your data lives in your AppData (PersonalSuite); the old folder is only copied from, once
+const STORE = appStore("resume", DATA); startMirror(STORE);
+// a business suite keeps its studio profile here: the example and the empty start are a studio, not a person
+const STUDIO = hasFeature("studioProfile");
 // Profiles: "main" is cv.json; every other profile is its own folder profiles/<name>/cv.json.
 const fileOf = (profile) => (profile === "main" ? join(DATA, "cv.json") : join(DATA, "profiles", profile, "cv.json"));
 /** No ?profile=: "main" (your own data) when it exists, else the shipped example profile, so a fresh clone needs no real data. */
@@ -41,7 +44,7 @@ async function listProfiles() {
   const dirs = await readdir(join(DATA, "profiles"), { withFileTypes: true }).catch(() => []);
   return ["main", ...dirs.filter((d) => d.isDirectory() && PROFILE_RE.test(d.name)).map((d) => d.name).sort()];
 }
-const PORT = Number(process.env.SUITE_PORT || process.env.PORT) || suitePort("personal");   // the Personal suite's port (one port per suite)
+const PORT = instancePort();   // the suite's port (one port per suite)
 const HEADER = "x-cv-app";
 
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
@@ -49,6 +52,7 @@ const httpError = (status, message) => Object.assign(new Error(message), { statu
 
 async function readData(profile = "main") {
   const f = await readJsonFile(fileOf(profile), null);
+  if (!f && STUDIO && profile === "main") { const cv = startStudio(); return { cvs: [cv], active: cv.id, saved: null }; }
   return { cvs: Array.isArray(f?.cvs) ? f.cvs : [], active: typeof f?.active === "string" ? f.active : null, saved: f?.saved || null };
 }
 
@@ -77,7 +81,7 @@ const writeData = (body, profile = "main") => serial(async () => {
 (async () => {
   try {
     const f = fileOf("jane-doe");
-    if (!(await stat(f).catch(() => null))) { const cv = demoCV(); await writeData({ cvs: [cv], active: cv.id }, "jane-doe"); }
+    if (!(await stat(f).catch(() => null))) { const cv = STUDIO ? demoStudio() : demoCV(); await writeData({ cvs: [cv], active: cv.id }, "jane-doe"); }
   } catch (e) { console.error("demo profile:", e?.message); }
 })();
 
