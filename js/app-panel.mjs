@@ -123,12 +123,12 @@ function inhoudView(c) {
 export const kaderMaat = (s) => { const k = Math.min(4, 200 / s.fotoBreedte, 200 / s.fotoHoogte); return `width:${s.fotoBreedte * k}px;height:${s.fotoHoogte * k}px`; };
 function fotoEditor(c) {
   const p = c.inhoud.persoon, s = c.stijl;
-  const num = (k, l, min, max) => field(`${l} (mm)`, html`<input class="input" type="number" data-s=${k} min=${min} max=${max} step="1" .value=${live(String(s[k]))}>`);
+  const num = (k, l, min, max) => field(l, html`<input class="input" type="number" data-s=${k} min=${min} max=${max} step="1" .value=${live(String(s[k]))}>`);
   const schuif = (k, l, min, max, step) => field(l, html`<input type="range" data-foto=${k} min=${min} max=${max} step=${step} .value=${live(String(p[k]))}>`);
   return html`<div class="cvb-fotobox">
     ${fotoView(p, s, 'cvb-kader', '', kaderMaat(s))}
     <p class="cvb-note" ${sty("text-align:center")}>${tl("dragInsideTheFrameTo")}</p>
-    <div class="ui-cols ui-cols--3 ui-cols--tight">${num('fotoBreedte', tl("width"), 10, 80)}${num('fotoHoogte', 'Hoogte', 10, 100)}
+    <div class="ui-auto-grid ui-auto-grid--narrow">${num('fotoBreedte', tl("widthMm"), 10, 80)}${num('fotoHoogte', tl("heightMm"), 10, 100)}
       ${field(tl("shape"), html`<select class="select" data-s="fotoVorm">${opties([['rond', tl("round")], ['afgerond', tl("roundedCorners")], ['recht', tl("square")]], s.fotoVorm)}</select>`)}</div>
     ${schuif('fotoZoom', tl("zoom"), 1, 4, 0.05)}
     <div class="ui-cols ui-cols--tight">${schuif('fotoX', tl("leftRight"), 0, 100, 1)}${schuif('fotoY', tl("topBottom"), 0, 100, 1)}</div>

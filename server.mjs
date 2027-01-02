@@ -21,6 +21,7 @@ import { s as sc } from "../../shared/node/schema.mjs";
 import { serveAppFile } from "../../shared/node/asset-links.mjs";
 import { writeAtomic, readJsonFile } from "../../shared/node/files.mjs";
 import { backupDaily } from "../../shared/node/backup.mjs";
+import { logUnexpected } from "../../shared/node/log.mjs";
 import { herstelCV } from "./js/model.mjs";
 import { unpackFotos } from "./js/fotos.mjs";
 import { demoCV } from "./js/demo.mjs";
@@ -112,7 +113,7 @@ export const handler = async (req, res) => {
     return await serveAppFile(req, res, ROOT, rel, SHARED);
   } catch (err) {
     if (err.code === "ENOENT") return send(res, 404, "Not found", "text/plain; charset=utf-8");
-    if (!err.status) console.error(err);
+    if (!err.status) logUnexpected(req, "resume", err);
     sendProblem(req, res, err.status || 500, err.status ? err.message : "Server error");   // no local paths in an answer
   }
 };
